@@ -9,17 +9,20 @@ export const SESSION_COOKIE_NAME = "jomi360_session";
 export const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 export const REAUTH_TTL_MS = 15 * 60 * 1000; // 15 minutes for sensitive/admin actions
 
-let _fallbackSecret: string | null = null;
-
 function getAuthSecret(): string {
   const envSecret = process.env.AUTH_SECRET;
   if (envSecret && envSecret.length >= 16) {
     return envSecret;
   }
-  if (!_fallbackSecret) {
-    _fallbackSecret = crypto.randomBytes(32).toString("hex");
+  // Derive a deterministic secret across all serverless instances when AUTH_SECRET is unset
+  const dbUrl = process.env.DATABASE_URL;
+  if (dbUrl) {
+    return crypto
+      .createHash("sha256")
+      .update(`jomi360-session-v1:${dbUrl}`)
+      .digest("hex");
   }
-  return _fallbackSecret;
+  return "jomi360-local-dev-secret-change-in-prod";
 }
 
 export async function hashPassword(password: string): Promise<string> {

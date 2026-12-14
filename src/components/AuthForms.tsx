@@ -40,8 +40,7 @@ export function RegisterForm() {
         setError(data.error ?? "Unable to create account.");
         return;
       }
-      router.push(role === "buyer_investor" ? "/marketplace" : "/seller");
-      router.refresh();
+      window.location.assign(role === "buyer_investor" ? "/marketplace" : "/seller");
     } catch {
       setError("Network error while creating account. Please try again.");
     } finally {
@@ -233,8 +232,8 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
           : data.user?.role === "buyer_investor"
             ? "/marketplace"
             : "/seller";
-      router.push(nextPath && nextPath.startsWith("/") ? nextPath : fallback);
-      router.refresh();
+      const target = nextPath && nextPath.startsWith("/") ? nextPath : fallback;
+      window.location.assign(target);
     } catch {
       setError("Network error while signing in. Please try again.");
     } finally {
