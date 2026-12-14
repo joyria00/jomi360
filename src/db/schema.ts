@@ -51,6 +51,17 @@ export const INTENDED_USES = [
 ] as const;
 export type IntendedUse = (typeof INTENDED_USES)[number];
 
+export const PUBLISHED_STATUSES = [
+  "draft",
+  "pending",
+  "more_info_required",
+  "approved",
+  "rejected",
+  "suspended",
+  "expired",
+] as const;
+export type PublishedStatus = (typeof PUBLISHED_STATUSES)[number];
+
 export const users = pgTable(
   "users",
   {
@@ -156,6 +167,95 @@ export const buyerRequirements = pgTable(
   ]
 );
 
+export const landListings = pgTable(
+  "land_listings",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    sellerId: uuid("seller_id").references(() => users.id, { onDelete: "set null" }),
+    title: text("title").notNull(),
+    areaName: text("area_name").notNull(),
+    mouza: text("mouza").notNull(),
+    latitude: doublePrecision("latitude").notNull(),
+    longitude: doublePrecision("longitude").notNull(),
+    coordinateSource: text("coordinate_source").default("OSM / Seller Pin").notNull(),
+    coordinateConfidence: text("coordinate_confidence")
+      .$type<"Reviewed" | "Moderate" | "Seller-declared">()
+      .default("Reviewed")
+      .notNull(),
+    plotSize: doublePrecision("plot_size").notNull(),
+    plotSizeUnit: text("plot_size_unit").$type<PlotSizeUnit>().notNull(),
+    normalizedSizeSqft: doublePrecision("normalized_size_sqft").notNull(),
+    askingPriceBdt: bigint("asking_price_bdt", { mode: "number" }).notNull(),
+    priceType: text("price_type").default("asking").notNull(),
+    landType: text("land_type").$type<LandType>().notNull(),
+    roadWidthFt: integer("road_width_ft"),
+    distanceToTransitKm: doublePrecision("distance_to_transit_km"),
+    description: text("description").notNull(),
+    nearbyFeatures: jsonb("nearby_features").$type<string[]>().default([]).notNull(),
+    accountReviewStatus: text("account_review_status").default("Reviewed").notNull(),
+    authorityReviewStatus: text("authority_review_status").default("Reviewed").notNull(),
+    propertyReviewStatus: text("property_review_status").default("Location checked").notNull(),
+    documentReviewStatus: text("document_review_status").default("Preliminary review").notNull(),
+    publishedStatus: text("published_status")
+      .$type<PublishedStatus>()
+      .default("pending")
+      .notNull(),
+    availabilityStatus: text("availability_status")
+      .$type<"active" | "sold" | "inactive">()
+      .default("active")
+      .notNull(),
+    isPilotDemo: boolean("is_pilot_demo").default(false).notNull(),
+    reviewerNote: text("reviewer_note"),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("land_listings_pub_idx").on(table.publishedStatus, table.availabilityStatus),
+    index("land_listings_area_idx").on(table.areaName),
+  ]
+);
+
+export const enquiries = pgTable(
+  "enquiries",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    listingId: uuid("listing_id")
+      .notNull()
+      .references(() => landListings.id, { onDelete: "cascade" }),
+    buyerId: uuid("buyer_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    message: text("message").notNull(),
+    replyMessage: text("reply_message"),
+    status: text("status")
+      .$type<"sent" | "seen" | "replied" | "closed">()
+      .default("sent")
+      .notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index("enquiries_listing_idx").on(table.listingId)]
+);
+
+export const listingReports = pgTable(
+  "listing_reports",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    listingId: uuid("listing_id")
+      .notNull()
+      .references(() => landListings.id, { onDelete: "cascade" }),
+    reporterId: uuid("reporter_id").references(() => users.id, { onDelete: "set null" }),
+    reason: text("reason").notNull(),
+    status: text("status")
+      .$type<"open" | "reviewed" | "dismissed">()
+      .default("open")
+      .notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index("listing_reports_listing_idx").on(table.listingId)]
+);
+
 export const auditLogs = pgTable(
   "audit_logs",
   {
@@ -177,4 +277,6 @@ export const auditLogs = pgTable(
 export type UserRecord = typeof users.$inferSelect;
 export type SessionRecord = typeof sessions.$inferSelect;
 export type BuyerRequirementRecord = typeof buyerRequirements.$inferSelect;
+export type LandListingRecord = typeof landListings.$inferSelect;
+export type EnquiryRecord = typeof enquiries.$inferSelect;
 export type AuditLogRecord = typeof auditLogs.$inferSelect;
