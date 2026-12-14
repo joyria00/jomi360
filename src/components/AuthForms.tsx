@@ -40,7 +40,7 @@ export function RegisterForm() {
         setError(data.error ?? "Unable to create account.");
         return;
       }
-      router.push(role === "buyer_investor" ? "/requirements" : "/profile");
+      router.push(role === "buyer_investor" ? "/marketplace" : "/seller");
       router.refresh();
     } catch {
       setError("Network error while creating account. Please try again.");
@@ -186,7 +186,7 @@ export function RegisterForm() {
       <button
         type="submit"
         disabled={submitting}
-        className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60 cursor-pointer"
+        className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#0b1714] px-4 py-2.5 text-sm font-bold text-[#d4f36a] hover:bg-[#142520] disabled:opacity-60 cursor-pointer"
       >
         <UserPlus className="h-4 w-4" />
         {submitting ? "Creating account..." : "Create Account"}
@@ -231,8 +231,8 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
         data.user?.role === "admin_reviewer"
           ? "/admin"
           : data.user?.role === "buyer_investor"
-            ? "/requirements"
-            : "/profile";
+            ? "/marketplace"
+            : "/seller";
       router.push(nextPath && nextPath.startsWith("/") ? nextPath : fallback);
       router.refresh();
     } catch {
@@ -304,7 +304,7 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
       <button
         type="submit"
         disabled={submitting}
-        className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60 cursor-pointer"
+        className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#0b1714] px-4 py-2.5 text-sm font-bold text-[#d4f36a] hover:bg-[#142520] disabled:opacity-60 cursor-pointer"
       >
         <ShieldCheck className="h-4 w-4" />
         {submitting ? "Signing in..." : "Sign In"}

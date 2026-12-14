@@ -1,17 +1,24 @@
 export function Footer() {
   return (
-    <footer className="border-t border-slate-200 bg-white mt-12">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-2 text-xs text-slate-600">
-        <div className="flex flex-wrap items-center justify-between gap-2 font-medium text-slate-800">
-          <span>Jomi360 — Dhaka Pilot Zone</span>
-          <span>Non-brokerage direct discovery &amp; decision-support platform</span>
+    <footer className="bg-[#0b1714] text-[#e8f1e9] border-t border-[#263d35]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-3 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 font-semibold text-white">
+          <div className="flex items-center gap-2">
+            <span className="inline-flex h-6 w-6 items-center justify-center rounded bg-[#d4f36a] text-[#0b1714] text-[11px] font-extrabold">
+              J3
+            </span>
+            <span>Jomi360 — Dhaka Pilot Zone</span>
+          </div>
+          <span className="text-[#d4f36a]">
+            Verified dalal-free discovery &amp; decision-support platform
+          </span>
         </div>
-        <p>
-          <strong>Verification &amp; Legal Disclaimer:</strong> Review statuses describe what
-          Jomi360 checked and when; they are not legal title certification or legal opinions.
-          Jomi360 does not negotiate prices, hold escrow, or complete land transactions. Buyers
-          must independently verify title, encumbrances, mutation, tax/dues, possession,
-          boundaries, access rights, and planning restrictions with qualified professionals.
+        <p className="text-[#808681] leading-relaxed">
+          <strong className="text-[#e8f1e9]">Verification &amp; Investment Disclaimer:</strong>{" "}
+          Review statuses describe what Jomi360 checked and when; they are not legal title
+          certification or legal opinions. Scores reflect suitability and data match quality,
+          never guaranteed profit or appreciation. Jomi360 does not negotiate prices, hold
+          escrow, or complete land transactions.
         </p>
       </div>
     </footer>

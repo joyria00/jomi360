@@ -382,7 +382,7 @@ export function ProfileClient({ initialAuth }: { initialAuth: AuthContext }) {
           <button
             type="submit"
             disabled={saving}
-            className="rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60 cursor-pointer"
+            className="rounded-xl bg-[#0b1714] px-5 py-2.5 text-sm font-bold text-[#d4f36a] hover:bg-[#142520] disabled:opacity-60 cursor-pointer"
           >
             {saving ? "Saving..." : "Save Profile & Privacy"}
           </button>

@@ -1,12 +1,44 @@
 @import "tailwindcss";
 
 :root {
+  --jomi-bg: #f4f5ef;
+  --jomi-surface: #ffffff;
+  --jomi-surface-soft: #f9faf7;
+  --jomi-sage: #e8f1e9;
+  --jomi-sage-border: #dde7d8;
+  --jomi-dark: #0b1714;
+  --jomi-dark-elevated: #142520;
+  --jomi-dark-border: #263d35;
+  --jomi-lime: #d4f36a;
+  --jomi-lime-hover: #c5e852;
+  --jomi-olive: #70853f;
+  --jomi-peach: #f8e6db;
+  --jomi-muted: #7a847f;
+  --jomi-border: #d0d4ce;
   color-scheme: light;
 }
 
 body {
-  background-color: #f8fafc;
-  color: #0f172a;
+  background-color: var(--jomi-bg);
+  color: var(--jomi-dark);
   font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
     Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Leaflet map container overrides to match Jomi360 prototype */
+.leaflet-container {
+  font-family: inherit;
+  background: #e8f1e9;
+}
+
+.jomi-pin-label {
+  background: #0b1714;
+  color: #d4f36a;
+  border: 1.5px solid #d4f36a;
+  border-radius: 9999px;
+  font-weight: 700;
+  font-size: 11px;
+  padding: 2px 8px;
+  box-shadow: 0 4px 12px rgba(11, 23, 20, 0.35);
+  white-space: nowrap;
 }

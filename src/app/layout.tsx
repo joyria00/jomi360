@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { getCurrentAuth } from "@/lib/auth";
-import { Navbar } from "@/components/Navbar";
+import { AppShell } from "@/components/AppShell";
 import { Footer } from "@/components/Footer";
 
 export const dynamic = "force-dynamic";
@@ -26,11 +26,10 @@ export default async function RootLayout({
 
   return (
     <html lang="en">
-      <body className="min-h-screen flex flex-col bg-slate-50 text-slate-900 antialiased">
-        <Navbar user={auth?.user ?? null} />
-        <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <body className="min-h-screen flex flex-col bg-[#f4f5ef] text-[#0b1714] antialiased">
+        <AppShell user={auth?.user ?? null}>
           {children}
-        </main>
+        </AppShell>
         <Footer />
       </body>
     </html>
