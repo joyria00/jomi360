@@ -82,36 +82,6 @@ export function LandingClient() {
             </div>
           </div>
         </div>
-
-        {/* Anchored Bottom Glass Summary Bar */}
-        <div className="pointer-events-none relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6">
-          <div className="pointer-events-auto grid grid-cols-1 sm:grid-cols-3 rounded-2xl bg-[#0b1714]/70 backdrop-blur-xl border border-white/15 divide-y sm:divide-y-0 sm:divide-x divide-white/15">
-            <div className="px-5 py-3.5 flex items-center justify-between sm:block">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#d4f36a]">
-                {t.hero.pillarALabel}
-              </div>
-              <div className="text-sm font-semibold text-white mt-0.5">
-                {t.hero.pillarATitle}
-              </div>
-            </div>
-            <div className="px-5 py-3.5 flex items-center justify-between sm:block">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#d4f36a]">
-                {t.hero.pillarBLabel}
-              </div>
-              <div className="text-sm font-semibold text-white mt-0.5">
-                {t.hero.pillarBTitle}
-              </div>
-            </div>
-            <div className="px-5 py-3.5 flex items-center justify-between sm:block">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#d4f36a]">
-                {t.hero.trustLabel}
-              </div>
-              <div className="text-sm font-semibold text-white mt-0.5">
-                {t.hero.trustTitle}
-              </div>
-            </div>
-          </div>
-        </div>
       </section>
 
       {/* Electric Lime Strip */}
