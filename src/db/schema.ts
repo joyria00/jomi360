@@ -244,6 +244,7 @@ export const landListings = pgTable(
     roadWidthFt: integer("road_width_ft"),
     distanceToTransitKm: doublePrecision("distance_to_transit_km"),
     description: text("description").notNull(),
+    photos: jsonb("photos").$type<string[]>().default([]).notNull(),
     nearbyFeatures: jsonb("nearby_features").$type<string[]>().default([]).notNull(),
     fieldProvenance: jsonb("field_provenance")
       .$type<Record<string, ProvenanceLabel>>()

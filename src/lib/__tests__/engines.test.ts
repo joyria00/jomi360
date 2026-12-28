@@ -21,6 +21,7 @@ const BASE_LISTING: LandListingRecord = {
   roadWidthFt: 30,
   distanceToTransitKm: 1.2,
   description: "Test plot",
+  photos: [],
   nearbyFeatures: [],
   khatianRef: null,
   dagRef: null,

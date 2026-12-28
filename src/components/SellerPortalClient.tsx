@@ -89,6 +89,10 @@ export function SellerPortalClient({
   const [askingPriceBdt, setAskingPriceBdt] = useState("15000000");
   const [landType, setLandType] = useState<LandType>("residential");
   const [roadWidthFt, setRoadWidthFt] = useState("25");
+  const [facing, setFacing] = useState("South");
+  const [utilitiesStatus, setUtilitiesStatus] = useState("Electricity & Water Ready");
+  const [possessionStatus, setPossessionStatus] = useState("Vacant & Boundary Marked");
+  const [photos, setPhotos] = useState<string[]>([]);
   const [description, setDescription] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -156,6 +160,7 @@ export function SellerPortalClient({
     setAskingPriceBdt(String(item.askingPriceBdt));
     setLandType(item.landType);
     setRoadWidthFt(item.roadWidthFt != null ? String(item.roadWidthFt) : "");
+    setPhotos(item.photos ?? []);
     setDescription(item.description);
     setError(null);
     setMsg(null);
@@ -168,8 +173,36 @@ export function SellerPortalClient({
     setMouza("");
     setKhatianRef("");
     setDagRef("");
+    setPhotos([]);
     setDescription("");
     setDupWarnings([]);
+  }
+
+  async function handlePhotoUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files ?? []);
+    if (files.length === 0) return;
+    setError(null);
+    const remaining = 4 - photos.length;
+    const selected = files.slice(0, remaining);
+    for (const file of selected) {
+      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+        setError("Land photos must be JPG, PNG, or WebP.");
+        continue;
+      }
+      if (file.size > 2 * 1024 * 1024) {
+        setError("Each land photo must be 2 MB or smaller.");
+        continue;
+      }
+      const dataUrl = await new Promise<string>((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : "");
+        reader.readAsDataURL(file);
+      });
+      if (dataUrl) {
+        setPhotos((prev) => (prev.length < 4 ? [...prev, dataUrl] : prev));
+      }
+    }
+    e.target.value = "";
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -192,7 +225,8 @@ export function SellerPortalClient({
         askingPriceBdt: Number(askingPriceBdt),
         landType,
         roadWidthFt: roadWidthFt.trim() ? Number(roadWidthFt) : null,
-        description,
+        description: `${description.trim()}\n\n[Plot Profile] Facing: ${facing} | Utilities: ${utilitiesStatus} | Possession: ${possessionStatus}`,
+        photos,
         submitForReview: true,
       };
       const url = editingId ? `/api/listings/${editingId}` : "/api/listings";
@@ -761,17 +795,99 @@ export function SellerPortalClient({
               />
             </div>
 
+            <div className="space-y-2 rounded-xl border border-[#dde7d8] bg-[#f9faf7] p-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <label className="block text-xs font-semibold text-[#0b1714]">
+                  Land Photos (up to 4 · JPG, PNG, WebP, max 2 MB each)
+                </label>
+                <span className="text-[11px] text-[#7a847f]">{photos.length}/4 added</span>
+              </div>
+              <input
+                type="file"
+                multiple
+                accept="image/jpeg,image/png,image/webp"
+                onChange={handlePhotoUpload}
+                disabled={photos.length >= 4}
+                className="w-full rounded-lg border border-[#d0d4ce] bg-white px-2.5 py-1.5 text-xs text-[#0b1714] file:mr-2 file:rounded-md file:border-0 file:bg-[#0b1714] file:px-2.5 file:py-1 file:text-xs file:font-semibold file:text-[#d4f36a] cursor-pointer"
+              />
+              {photos.length > 0 ? (
+                <div className="grid grid-cols-4 gap-2 pt-1">
+                  {photos.map((src, idx) => (
+                    <div key={idx} className="relative rounded-lg overflow-hidden border border-[#d0d4ce] h-16 bg-white">
+                      <img src={src} alt={`Land photo ${idx + 1}`} className="h-full w-full object-cover" />
+                      <button
+                        type="button"
+                        onClick={() => setPhotos((prev) => prev.filter((_, i) => i !== idx))}
+                        className="absolute top-1 right-1 px-1.5 py-0.5 rounded bg-[#0b1714]/85 text-[#d4f36a] text-[10px] font-bold cursor-pointer"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div>
+                <label className="block text-xs font-semibold text-[#0b1714] mb-1">
+                  Plot Facing
+                </label>
+                <select
+                  value={facing}
+                  onChange={(e) => setFacing(e.target.value)}
+                  className="w-full rounded-lg border border-[#d0d4ce] px-3 py-2 text-xs bg-[#f9faf7]"
+                >
+                  <option value="South">South-Facing</option>
+                  <option value="North">North-Facing</option>
+                  <option value="East">East-Facing</option>
+                  <option value="West">West-Facing</option>
+                  <option value="Corner">Corner (Two-Side Road)</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#0b1714] mb-1">
+                  Utilities
+                </label>
+                <select
+                  value={utilitiesStatus}
+                  onChange={(e) => setUtilitiesStatus(e.target.value)}
+                  className="w-full rounded-lg border border-[#d0d4ce] px-3 py-2 text-xs bg-[#f9faf7]"
+                >
+                  <option value="Electricity & Water Ready">Electricity &amp; Water Ready</option>
+                  <option value="Electricity Ready">Electricity Ready</option>
+                  <option value="Utilities Nearby">Utilities Nearby</option>
+                  <option value="Developing / Raw Land">Developing / Raw Land</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#0b1714] mb-1">
+                  Possession &amp; Boundary
+                </label>
+                <select
+                  value={possessionStatus}
+                  onChange={(e) => setPossessionStatus(e.target.value)}
+                  className="w-full rounded-lg border border-[#d0d4ce] px-3 py-2 text-xs bg-[#f9faf7]"
+                >
+                  <option value="Vacant & Boundary Marked">Vacant &amp; Boundary Marked</option>
+                  <option value="Boundary Wall Built">Boundary Wall Built</option>
+                  <option value="Filled & Ready to Build">Filled &amp; Ready to Build</option>
+                  <option value="Agricultural / Open">Agricultural / Open</option>
+                </select>
+              </div>
+            </div>
+
             <div>
               <label className="block text-xs font-semibold text-[#0b1714] mb-1">
-                Description &amp; road access notes
+                Detailed Land Description &amp; Road Access
               </label>
               <textarea
-                rows={3}
+                rows={4}
                 required
                 minLength={10}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Describe facing, road access, utility status, and document availability..."
+                placeholder="Provide in-depth details: exact road connection, soil/fill level, nearby landmarks, mutation/khajna status, and any encumbrance notes..."
                 className="w-full rounded-lg border border-[#d0d4ce] px-3 py-2 text-xs"
               />
             </div>

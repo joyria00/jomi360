@@ -66,6 +66,8 @@ export function ListingDetailClient({
   initialEnquiries: EnquiryRecord[];
   isSignedIn: boolean;
 }) {
+  const uploadedPhotos = Array.isArray(listing.photos) ? listing.photos : [];
+  const [selectedPhotoIdx, setSelectedPhotoIdx] = useState(0);
   const [visualMode, setVisualMode] = useState<"photo" | "map">("photo");
   const [enquiries, setEnquiries] = useState<EnquiryRecord[]>(initialEnquiries);
   const [message, setMessage] = useState("");
@@ -178,26 +180,50 @@ export function ListingDetailClient({
             </div>
 
             {visualMode === "photo" ? (
-              <div className="relative h-72 sm:h-80 w-full bg-[#0b1714]">
-                <img
-                  src={satelliteImgUrl}
-                  alt={`${listing.title} aerial view`}
-                  className="h-full w-full object-cover"
-                />
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0b1714]/85 via-[#0b1714]/35 to-transparent p-4 flex flex-wrap items-end justify-between gap-2 text-white">
-                  <div>
-                    <div className="text-[11px] font-semibold text-[#d4f36a]">
-                      {listing.areaName} · Mouza {listing.mouza}
+              <div className="space-y-0">
+                <div className="relative h-72 sm:h-80 w-full bg-[#0b1714]">
+                  <img
+                    src={uploadedPhotos[selectedPhotoIdx] ?? satelliteImgUrl}
+                    alt={`${listing.title} view`}
+                    className="h-full w-full object-cover"
+                  />
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0b1714]/85 via-[#0b1714]/35 to-transparent p-4 flex flex-wrap items-end justify-between gap-2 text-white">
+                    <div>
+                      <div className="text-[11px] font-semibold text-[#d4f36a]">
+                        {listing.areaName} · Mouza {listing.mouza}
+                      </div>
+                      <div className="text-xs font-medium text-white/90">
+                        {listing.latitude.toFixed(4)}° N, {listing.longitude.toFixed(4)}° E (
+                        {listing.coordinateConfidence})
+                      </div>
                     </div>
-                    <div className="text-xs font-medium text-white/90">
-                      {listing.latitude.toFixed(4)}° N, {listing.longitude.toFixed(4)}° E (
-                      {listing.coordinateConfidence})
-                    </div>
+                    <span className="px-2.5 py-1 rounded-full bg-white/15 backdrop-blur-md text-[11px] font-semibold">
+                      {uploadedPhotos.length > 0
+                        ? `Seller Photo ${selectedPhotoIdx + 1}/${uploadedPhotos.length}`
+                        : mapsKey
+                          ? "Google Satellite Hybrid"
+                          : "Dhaka Aerial Reference"}
+                    </span>
                   </div>
-                  <span className="px-2.5 py-1 rounded-full bg-white/15 backdrop-blur-md text-[11px] font-semibold">
-                    {mapsKey ? "Google Satellite Hybrid" : "Dhaka Aerial Reference"}
-                  </span>
                 </div>
+                {uploadedPhotos.length > 1 ? (
+                  <div className="p-3 bg-[#f9faf7] border-t border-[#dde7d8] flex gap-2 overflow-x-auto">
+                    {uploadedPhotos.map((src, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => setSelectedPhotoIdx(idx)}
+                        className={`h-14 w-20 shrink-0 rounded-lg overflow-hidden border-2 cursor-pointer ${
+                          selectedPhotoIdx === idx
+                            ? "border-[#0b1714]"
+                            : "border-transparent opacity-75 hover:opacity-100"
+                        }`}
+                      >
+                        <img src={src} alt={`Plot thumb ${idx + 1}`} className="h-full w-full object-cover" />
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
               </div>
             ) : (
               <div className="p-4">
