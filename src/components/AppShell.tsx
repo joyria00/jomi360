@@ -130,7 +130,7 @@ export function AppShell({
               : "sticky top-0 bg-[#0b1714]/95 backdrop-blur-xl border-b border-[#263d35]"
           }`}
         >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
             {/* Left: Brand Logo */}
             <div className="flex items-center shrink-0">
               <Link
@@ -138,20 +138,20 @@ export function AppShell({
                 className="inline-flex items-center hover:opacity-90 transition-opacity"
                 aria-label="Jomi360 Home"
               >
-                <JomiLogo variant="dark" size="md" />
+                <JomiLogo variant="dark" size="sm" />
               </Link>
             </div>
 
-            {/* Center: Thicker deep-forest liquid glass pill nav (stays visible on light & dark sections) */}
+            {/* Center: Slim deep-forest liquid glass pill nav */}
             <nav
               aria-label="Public navigation"
-              className="hidden md:flex items-center gap-1.5 rounded-full bg-[#10261f]/80 backdrop-blur-2xl border border-[#d4f36a]/30 p-2 shadow-[0_10px_32px_rgba(11,23,20,0.42),inset_0_1px_0_rgba(255,255,255,0.22)]"
+              className="hidden md:flex items-center gap-1 rounded-full bg-[#10261f]/80 backdrop-blur-2xl border border-[#d4f36a]/30 p-1 shadow-[0_8px_24px_rgba(11,23,20,0.38),inset_0_1px_0_rgba(255,255,255,0.2)]"
             >
               {publicLinks.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`px-5 py-2 rounded-full text-xs font-semibold transition-all whitespace-nowrap ${
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all whitespace-nowrap ${
                     link.active
                       ? "bg-[#d4f36a] text-[#0b1714] shadow-sm font-bold"
                       : "text-white/95 hover:bg-white/15 hover:text-[#d4f36a]"
@@ -163,13 +163,13 @@ export function AppShell({
             </nav>
 
             {/* Right: Language toggle + Login + Lime Sign Up */}
-            <div className="flex items-center gap-2.5 shrink-0">
+            <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={toggleLang}
                 aria-label="Toggle language between English and Bangla"
                 title={lang === "en" ? "Switch to Bangla" : "Switch to English"}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold text-white bg-[#10261f]/75 backdrop-blur-xl border border-white/25 hover:bg-[#1a3a30] transition-colors cursor-pointer whitespace-nowrap shadow-sm"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-white bg-[#10261f]/75 backdrop-blur-xl border border-white/25 hover:bg-[#1a3a30] transition-colors cursor-pointer whitespace-nowrap shadow-sm"
               >
                 <Globe className="h-3.5 w-3.5 text-[#d4f36a]" />
                 <span>{t.nav.toggleLabel}</span>
@@ -178,7 +178,7 @@ export function AppShell({
               {user ? (
                 <Link
                   href={user.role === "seller" ? "/seller" : "/marketplace"}
-                  className="px-5 py-2.5 rounded-full text-xs font-bold bg-[#d4f36a] text-[#0b1714] hover:bg-[#c5e852] transition-colors shadow-md whitespace-nowrap"
+                  className="px-4 py-1.5 rounded-full text-xs font-bold bg-[#d4f36a] text-[#0b1714] hover:bg-[#c5e852] transition-colors shadow-md whitespace-nowrap"
                 >
                   {t.nav.workspace}
                 </Link>
@@ -186,13 +186,13 @@ export function AppShell({
                 <>
                   <Link
                     href="/login"
-                    className="hidden sm:inline-flex items-center px-4 py-2 rounded-full text-xs font-semibold text-white bg-[#10261f]/80 backdrop-blur-xl border border-white/30 hover:border-[#d4f36a] hover:text-[#d4f36a] transition-colors shadow-sm whitespace-nowrap"
+                    className="hidden sm:inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-semibold text-white bg-[#10261f]/80 backdrop-blur-xl border border-white/30 hover:border-[#d4f36a] hover:text-[#d4f36a] transition-colors shadow-sm whitespace-nowrap"
                   >
                     {t.nav.signIn}
                   </Link>
                   <Link
                     href="/register"
-                    className="px-5 py-2.5 rounded-full text-xs font-bold bg-[#d4f36a] text-[#0b1714] hover:bg-[#c5e852] transition-colors shadow-md whitespace-nowrap"
+                    className="px-4 py-1.5 rounded-full text-xs font-bold bg-[#d4f36a] text-[#0b1714] hover:bg-[#c5e852] transition-colors shadow-md whitespace-nowrap"
                   >
                     {t.nav.signUp}
                   </Link>
@@ -203,7 +203,7 @@ export function AppShell({
                 type="button"
                 onClick={() => setDrawerOpen((v) => !v)}
                 aria-label="Toggle menu"
-                className="md:hidden p-2.5 rounded-full bg-[#10261f]/85 text-white border border-white/25"
+                className="md:hidden p-2 rounded-full bg-[#10261f]/85 text-white border border-white/25"
               >
                 {drawerOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
               </button>
