@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import "leaflet/dist/leaflet.css";
+import { clusterMarkers } from "@/lib/spatial";
 
 export interface MapMarker {
   id: string;
@@ -18,6 +19,7 @@ interface DhakaMapProps {
   zoom?: number;
   theme?: "light" | "dark";
   heightClass?: string;
+  enableClustering?: boolean;
   onSelectMarker?: (id: string) => void;
   onPickLocation?: (lat: number, lng: number) => void;
 }
@@ -103,9 +105,11 @@ export function DhakaMap({
   zoom = 11,
   theme = "light",
   heightClass = "h-80",
+  enableClustering = false,
   onSelectMarker,
   onPickLocation,
 }: DhakaMapProps) {
+  const renderedMarkers = clusterMarkers(markers, zoom, enableClustering);
   const googleApiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
   const [provider, setProvider] = useState<"google" | "osm">(
     googleApiKey ? "google" : "osm"
@@ -178,30 +182,36 @@ export function DhakaMap({
         }
         googleMarkersRef.current = [];
 
-        for (const m of markers) {
+        for (const m of renderedMarkers) {
+          const isCluster = m.count > 1;
           const marker = new g.maps.Marker({
             position: { lat: m.lat, lng: m.lng },
             map: googleMapRef.current,
             title: m.sublabel ?? m.label,
             label: {
               text: m.label,
-              color: m.active ? "#0b1714" : "#d4f36a",
+              color: m.active || isCluster ? "#0b1714" : "#d4f36a",
               fontSize: "11px",
               fontWeight: "700",
             },
             icon: g.maps.SymbolPath
               ? {
                   path: g.maps.SymbolPath.CIRCLE,
-                  scale: m.active ? 16 : 13,
-                  fillColor: m.active ? "#d4f36a" : "#0b1714",
+                  scale: isCluster ? 18 : m.active ? 16 : 13,
+                  fillColor: isCluster || m.active ? "#d4f36a" : "#0b1714",
                   fillOpacity: 1,
-                  strokeColor: m.active ? "#0b1714" : "#d4f36a",
+                  strokeColor: isCluster || m.active ? "#0b1714" : "#d4f36a",
                   strokeWeight: 2,
                 }
               : undefined,
           });
-          if (onSelectMarker) {
+          if (onSelectMarker && !isCluster) {
             marker.addListener("click", () => onSelectMarker(m.id));
+          } else if (isCluster && googleMapRef.current) {
+            marker.addListener("click", () => {
+              googleMapRef.current?.setCenter({ lat: m.lat, lng: m.lng });
+              googleMapRef.current?.setZoom(Math.min(15, zoom + 2));
+            });
           }
           googleMarkersRef.current.push(marker);
         }
@@ -268,8 +278,9 @@ export function DhakaMap({
       if (!group) return;
       group.clearLayers();
 
-      for (const m of markers) {
-        const isActive = Boolean(m.active);
+      for (const m of renderedMarkers) {
+        const isCluster = m.count > 1;
+        const isActive = Boolean(m.active) || isCluster;
         const icon = L.divIcon({
           className: "jomi-custom-marker",
           html: `<div style="
@@ -277,7 +288,7 @@ export function DhakaMap({
             color:${isActive ? "#0b1714" : "#d4f36a"};
             border:2px solid ${isActive ? "#0b1714" : "#d4f36a"};
             border-radius:9999px;
-            padding:3px 9px;
+            padding:${isCluster ? "5px 11px" : "3px 9px"};
             font-size:11px;
             font-weight:700;
             white-space:nowrap;
@@ -292,7 +303,11 @@ export function DhakaMap({
         if (m.sublabel) {
           marker.bindTooltip(m.sublabel, { direction: "top", offset: [0, -10] });
         }
-        if (onSelectMarker) {
+        if (isCluster && leafletMapRef.current) {
+          marker.on("click", () => {
+            leafletMapRef.current?.setView([m.lat, m.lng], Math.min(15, zoom + 2));
+          });
+        } else if (onSelectMarker) {
           marker.on("click", () => onSelectMarker(m.id));
         }
         marker.addTo(group);

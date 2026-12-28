@@ -1,12 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import { and, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, lte, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { ensureSchema, getDb, isDatabaseConfigured } from "@/db";
-import { landListings, LAND_TYPES, PLOT_SIZE_UNITS } from "@/db/schema";
+import { landListings, LAND_TYPES, PLOT_SIZE_UNITS, type LandType } from "@/db/schema";
 import { getCurrentAuth } from "@/lib/auth";
 import { toSqft } from "@/lib/units";
 import { recordAuditLog } from "@/lib/audit";
 import { handleApiError, jsonError, requireRoles } from "@/lib/api-helpers";
+import { findNearbyPois } from "@/lib/spatial";
+import { findLikelyDuplicates } from "@/lib/listings-helpers";
 
 const createListingSchema = z.object({
   title: z.string().trim().min(5).max(140),
@@ -34,7 +36,8 @@ export async function GET(req: NextRequest) {
 
     await ensureSchema();
     const db = getDb();
-    const mine = req.nextUrl.searchParams.get("mine") === "true";
+    const sp = req.nextUrl.searchParams;
+    const mine = sp.get("mine") === "true";
 
     if (mine) {
       const auth = await getCurrentAuth();
@@ -49,19 +52,76 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ listings: rows });
     }
 
+    // SRC-02: Indexed server-side filtering, sorting, and pagination
+    const area = sp.get("area");
+    const landType = sp.get("landType");
+    const maxBudgetRaw = sp.get("maxBudget");
+    const sort = sp.get("sort") ?? "newest";
+    const pageRaw = Number(sp.get("page") ?? "1");
+    const limitRaw = Number(sp.get("limit") ?? "12");
+
+    const page = Number.isFinite(pageRaw) && pageRaw >= 1 ? Math.floor(pageRaw) : 1;
+    const limit =
+      Number.isFinite(limitRaw) && limitRaw >= 1 && limitRaw <= 50
+        ? Math.floor(limitRaw)
+        : 12;
+
     // VER-01: only Approved and Active listings appear in public/buyer discovery.
-    const rows = await db
+    const conditions: SQL[] = [
+      eq(landListings.publishedStatus, "approved"),
+      eq(landListings.availabilityStatus, "active"),
+    ];
+
+    if (area && area !== "all") {
+      conditions.push(eq(landListings.areaName, area));
+    }
+    if (
+      landType &&
+      landType !== "all" &&
+      (LAND_TYPES as readonly string[]).includes(landType)
+    ) {
+      conditions.push(eq(landListings.landType, landType as LandType));
+    }
+    if (maxBudgetRaw) {
+      const maxBudget = Number(maxBudgetRaw);
+      if (Number.isFinite(maxBudget) && maxBudget > 0) {
+        conditions.push(lte(landListings.askingPriceBdt, Math.floor(maxBudget)));
+      }
+    }
+
+    const orderByClause =
+      sort === "price_asc"
+        ? asc(landListings.askingPriceBdt)
+        : sort === "price_desc"
+          ? desc(landListings.askingPriceBdt)
+          : sort === "size_desc"
+            ? desc(landListings.normalizedSizeSqft)
+            : desc(landListings.createdAt);
+
+    const allMatching = await db
       .select()
       .from(landListings)
-      .where(
-        and(
-          eq(landListings.publishedStatus, "approved"),
-          eq(landListings.availabilityStatus, "active")
-        )
-      )
-      .orderBy(desc(landListings.createdAt));
+      .where(and(...conditions))
+      .orderBy(orderByClause);
 
-    return NextResponse.json({ listings: rows });
+    const total = allMatching.length;
+    const totalPages = Math.max(1, Math.ceil(total / limit));
+    const safePage = Math.min(page, totalPages);
+    const start = (safePage - 1) * limit;
+    const listings = allMatching.slice(start, start + limit);
+
+    return NextResponse.json({
+      listings,
+      pagination: {
+        page: safePage,
+        limit,
+        total,
+        totalPages,
+        hasNext: safePage < totalPages,
+        hasPrev: safePage > 1,
+        sort,
+      },
+    });
   } catch (err) {
     return handleApiError(err);
   }
@@ -77,6 +137,26 @@ export async function POST(req: NextRequest) {
 
     const db = getDb();
     const status = parsed.submitForReview ? "pending" : "draft";
+    const normalizedSizeSqft = toSqft(parsed.plotSize, parsed.plotSizeUnit);
+
+    // MAP-02: Compute nearby OSM/pilot POIs from coordinates
+    const nearby = findNearbyPois(parsed.latitude, parsed.longitude, {
+      maxDistanceKm: 5,
+      limit: 4,
+    }).map((p) => `${p.name} (${p.distanceKm} km)`);
+
+    // LST-07: Check for likely duplicate listings (same seller, near coords, similar size/price)
+    const existing = await db.select().from(landListings);
+    const duplicates = findLikelyDuplicates(
+      {
+        sellerId: authRes.auth.user.id,
+        latitude: parsed.latitude,
+        longitude: parsed.longitude,
+        normalizedSizeSqft,
+        askingPriceBdt: parsed.askingPriceBdt,
+      },
+      existing
+    );
 
     const [created] = await db
       .insert(landListings)
@@ -91,14 +171,14 @@ export async function POST(req: NextRequest) {
         coordinateConfidence: "Seller-declared",
         plotSize: parsed.plotSize,
         plotSizeUnit: parsed.plotSizeUnit,
-        normalizedSizeSqft: toSqft(parsed.plotSize, parsed.plotSizeUnit),
+        normalizedSizeSqft,
         askingPriceBdt: parsed.askingPriceBdt,
         priceType: "asking",
         landType: parsed.landType,
         roadWidthFt: parsed.roadWidthFt ?? null,
         distanceToTransitKm: parsed.distanceToTransitKm ?? null,
         description: parsed.description,
-        nearbyFeatures: [],
+        nearbyFeatures: nearby,
         accountReviewStatus: "Pending",
         authorityReviewStatus: "Not reviewed",
         propertyReviewStatus: "Seller-declared",
@@ -115,10 +195,18 @@ export async function POST(req: NextRequest) {
       action: "listing.created",
       entityType: "land_listing",
       entityId: created.id,
-      changeSummary: `Submitted listing "${created.title}" (${created.publishedStatus})`,
+      changeSummary: `Submitted listing "${created.title}" (${created.publishedStatus})${
+        duplicates.length > 0 ? ` [duplicate warning: ${duplicates.length} similar]` : ""
+      }`,
     });
 
-    return NextResponse.json({ listing: created }, { status: 201 });
+    return NextResponse.json(
+      {
+        listing: created,
+        duplicateWarnings: duplicates,
+      },
+      { status: 201 }
+    );
   } catch (err) {
     return handleApiError(err);
   }
