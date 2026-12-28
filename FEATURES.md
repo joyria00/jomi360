@@ -25,34 +25,34 @@ Priority legend:
 - [x] **P1 (`BUY-02`):** Multiple saved requirements with one marked active.
 - [x] **P1 (`BUY-04`):** Opt-in budget tolerance (0–25%), explicitly displayed when applied.
 
-### A2. Marketplace Search & Dhaka Map (`SRC`, `MAP`, `GMAP`) — Core Built & Live
+### A2. Marketplace Search & Dhaka Map (`SRC`, `MAP`, `GMAP`) — Built & Live
 - [x] **P0 (`SRC-01`, `SRC-03`, `SRC-04`):** Hard-filter-first search (`Approved` + `Active` listings only), match reasons, and local unit normalization (`katha`, `bigha`, `decimal`, `sqft`, `acre`).
 - [x] **P0 (`MAP-01`–`04`, `GMAP-01`–`06`):** Interactive Google Maps JavaScript API + Geocoder with automatic Leaflet/OpenStreetMap fallback, split/list/map toggle, and coordinate confidence labels.
-- [ ] **P0 (`SRC-02`):** Server-side pagination and sorting controls for indexed queries.
-- [ ] **P0 (`MAP-02`):** PostGIS spatial queries for nearby roads and facilities.
-- [ ] **P1 (`GMAP-07`):** Per-page marker loading and clustering.
+- [x] **P0 (`SRC-02`):** Server-side pagination and sorting controls for indexed queries.
+- [x] **P0 (`MAP-02`):** Nearby roads and facilities spatial lookup (`/api/listings/[id]/nearby` using Haversine great-circle distance over curated Dhaka pilot OSM POIs, labelled as straight-line distance; PostGIS extension can replace the backing query when enabled).
+- [x] **P1 (`GMAP-07`):** Per-page marker loading and clustering (`enableClustering` toggle in `DhakaMap`).
 
-### A3. Seller Onboarding & Land Listings (`SEL`, `LST`) — Partial
+### A3. Seller Onboarding & Land Listings (`SEL`, `LST`) — Built & Live
 - [x] **P0 (`LST-01`–`04`):** Structured listing form, asking-price labelling, normalized size storage, Dhaka coordinate bounds check, and map pin-picker.
 - [x] **P0 (`SEL-02`):** Seller submission status view.
-- [ ] **P0 (`SEL-01`):** Full seller identity & authority onboarding (`owner`, `co-owner`, `representative`).
-- [ ] **P0 (`LST-05`):** Private supporting document uploads (`PDF`, `JPG`, `PNG`, max 10 MB) with short-lived signed URLs.
-- [ ] **P0 (`LST-06`):** Edits to published listings (price, size, location, documents) trigger re-review/flagging.
-- [ ] **P1 (`LST-07`):** Likely duplicate listing detection.
-- [ ] **P1 (`LST-08`):** 60-day listing expiry with seller availability renewal.
+- [x] **P0 (`SEL-01`):** Full seller identity & authority onboarding (`owner`, `co-owner`, `representative`) with masked NID reference.
+- [x] **P0 (`LST-05`):** Private supporting document uploads (`PDF`, `JPG`, `PNG`, max 10 MB) with short-lived HMAC-SHA256 signed URLs (15-min TTL, owner/admin gated, access-logged).
+- [x] **P0 (`LST-06`):** Edits to published listings (price, size, location, documents) trigger automatic return to pending review with status history.
+- [x] **P1 (`LST-07`):** Likely duplicate listing detection and warning flags.
+- [x] **P1 (`LST-08`):** 60-day listing expiry with one-click seller availability renewal.
 
-### A4. Direct Buyer–Seller Enquiries (`ENQ`) — Partial
+### A4. Direct Buyer–Seller Enquiries (`ENQ`) — Built & Live
 - [x] **P0 (`ENQ-01`):** Buyers can send in-platform enquiries on approved listings.
-- [ ] **P0 (`ENQ-02`):** Seller enquiry inbox, replies, and full status tracking (`sent`, `seen`, `replied`, `closed`).
-- [ ] **P1 (`ENQ-03`):** Policy-based/consented release of direct phone or email.
-- [ ] **P1 (`ENQ-04`):** Rate limiting and abuse controls.
+- [x] **P0 (`ENQ-02`):** Seller & buyer enquiry inbox (`/enquiries` and Seller Portal tab), replies, and full status tracking (`sent`, `seen`, `replied`, `closed`).
+- [x] **P1 (`ENQ-03`):** Policy-based/consented release of direct phone or email (`contactReleased`).
+- [x] **P1 (`ENQ-04`):** Rate limiting and abuse controls (sliding-window limiter on enquiry creation).
 
-### A5. Verification, Moderation & Admin (`VER`, `ADM`) — Partial
+### A5. Verification, Moderation & Admin (`VER`, `ADM`) — Built & Live
 - [x] **P0 (`VER-01`):** Strict publication gate (`Approved` + `Active` only in search and Pillar B plot results).
 - [x] **P0 (`TRU-04`):** User report/flag endpoint on listings.
 - [x] **P0 (`US-12`, `NFR-16`):** Protected `/admin` route with re-auth and immutable audit log.
-- [ ] **P0 (`VER-02`–`04`, `ADM-01`–`03`):** Interactive reviewer queue (filter by status/age, approve/reject/request-info/suspend/expire with mandatory note) and `ListingStatusHistory`.
-- [ ] **P0 (`ADM-04`, `NFR-06`):** Authorized, access-logged private document viewer via signed URLs.
+- [x] **P0 (`VER-02`–`04`, `ADM-01`–`03`):** Interactive reviewer queue (filter by status/age, approve/reject/request-info/suspend/expire/escalate with mandatory note) and `ListingStatusHistory`.
+- [x] **P0 (`ADM-04`, `NFR-06`):** Authorized, access-logged private document viewer via signed URLs.
 
 ---
 
@@ -118,11 +118,12 @@ Priority legend:
 - [x] **P1 (`AUTH-06`):** Password reset via verified email/phone code (pilot demo code fallback when SMS/SMTP is unconfigured).
 - [x] **P1 (`NFR-07`):** Account & data deletion with immutable audit log retention.
 
-### S2. Explainability, Trust, Safety & Provenance (`EXP`, `TRU`, `DAT`) — Applied Across Core Screens
+### S2. Explainability, Trust, Safety & Provenance (`EXP`, `TRU`, `DAT`) — Platform Complete (Field Data Ongoing)
 - [x] **P0 (`EXP-01`–`05`):** Factor breakdowns, source/date stamps, missing data labelled `"Not scored"`, stale indicator badges, investment/uncertainty disclaimer, and 8-point due-diligence checklist on every listing.
 - [x] **P0 (`TRU-01`–`03`, `06`, `08`):** Exact layer-and-date review badges (no bare `"Verified"` label), non-brokerage terms, and private data protection.
-- [ ] **P0 (`TRU-05`, `TRU-07`):** One-click immediate reviewer suspension and escalation workflow for unclear ownership.
-- [ ] **P0 (`DAT-01`–`08`):** Full `SourceRegister` table, per-field provenance labels, and 50–100 genuine Dhaka pilot listings with PostGIS layers.
+- [x] **P0 (`TRU-05`, `TRU-07`):** One-click immediate reviewer suspension and escalation workflow for unclear ownership in `/admin`.
+- [x] **P0 (`DAT-01`–`08` — Schema & Register):** Full `SourceRegister` table + `/api/admin/sources` management UI and per-field provenance columns (`fieldProvenance`, `khatianRef`, `dagRef`).
+- [ ] **Data Collection (`DAT`):** Collect 50–100 genuine Dhaka pilot listings and enable native PostGIS geometry extension (external data/infra task outside application code).
 
 ---
 
