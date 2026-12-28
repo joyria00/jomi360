@@ -7,7 +7,6 @@ import {
 import "./globals.css";
 import { getCurrentAuth } from "@/lib/auth";
 import { AppShell } from "@/components/AppShell";
-import { Footer } from "@/components/Footer";
 import { LanguageProvider } from "@/components/LanguageProvider";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -57,7 +56,6 @@ export default async function RootLayout({
       <body className="min-h-screen flex flex-col bg-[#f4f5ef] text-[#0b1714] antialiased">
         <LanguageProvider>
           <AppShell user={auth?.user ?? null}>{children}</AppShell>
-          <Footer />
         </LanguageProvider>
       </body>
     </html>

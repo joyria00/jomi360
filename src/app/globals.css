@@ -31,6 +31,14 @@ h3,
   font-family: var(--font-display), var(--font-bn), var(--font-sans), ui-sans-serif, sans-serif;
 }
 
+body.lang-bn,
+body.lang-bn h1,
+body.lang-bn h2,
+body.lang-bn h3,
+body.lang-bn .font-display {
+  font-family: var(--font-bn), var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
 @keyframes jomiPopIn {
   0% {
     opacity: 0;

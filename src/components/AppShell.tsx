@@ -75,43 +75,43 @@ export function AppShell({
   const navItems = [
     {
       href: "/marketplace",
-      label: "Marketplace & Map",
+      label: t.sidebar.marketplaceMap,
       icon: MapPinned,
       visible: true,
     },
     {
       href: "/requirements",
-      label: "Buyer Requirements",
+      label: t.sidebar.requirements,
       icon: SlidersHorizontal,
       visible: !user || user.role === "buyer_investor" || user.role === "admin_reviewer",
     },
     {
       href: "/advisor",
-      label: "Investment Advisor",
+      label: t.sidebar.advisor,
       icon: Compass,
       visible: !user || user.role === "buyer_investor" || user.role === "admin_reviewer",
     },
     {
       href: "/seller",
-      label: "Seller Portal",
+      label: t.sidebar.sellerPortal,
       icon: FilePlus2,
       visible: user?.role === "seller" || user?.role === "admin_reviewer",
     },
     {
       href: "/enquiries",
-      label: "Enquiries Inbox",
+      label: t.sidebar.enquiries,
       icon: Inbox,
       visible: Boolean(user),
     },
     {
       href: "/admin",
-      label: "Admin Review & Audit",
+      label: t.sidebar.admin,
       icon: ShieldCheck,
       visible: user?.role === "admin_reviewer",
     },
     {
       href: "/profile",
-      label: "Profile & Privacy",
+      label: t.sidebar.profile,
       icon: UserCircle2,
       visible: Boolean(user),
     },
@@ -284,7 +284,18 @@ export function AppShell({
         })}
       </nav>
 
-      <div className="p-3 border-t border-[#263d35]">
+      <div className="p-3 border-t border-[#263d35] space-y-2.5">
+        <button
+          type="button"
+          onClick={toggleLang}
+          aria-label="Toggle language between English and Bangla"
+          title={lang === "en" ? "Switch to Bangla" : "Switch to English"}
+          className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-white bg-[#142520] border border-[#263d35] hover:border-[#d4f36a] transition-colors cursor-pointer"
+        >
+          <Globe className="h-3.5 w-3.5 text-[#d4f36a]" />
+          <span>{lang === "en" ? "English → বাংলা" : "বাংলা → English"}</span>
+        </button>
+
         {user ? (
           <div className="rounded-xl bg-[#142520] border border-[#263d35] p-3 space-y-2.5">
             <div>
@@ -303,7 +314,7 @@ export function AppShell({
               className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0b1714] text-[#e8f1e9] border border-[#263d35] hover:border-[#d4f36a] cursor-pointer"
             >
               <LogOut className="h-3.5 w-3.5" />
-              {signingOut ? "Signing out..." : "Sign out"}
+              {signingOut ? t.sidebar.signingOut : t.sidebar.signOut}
             </button>
           </div>
         ) : (
@@ -312,13 +323,13 @@ export function AppShell({
               href="/login"
               className="block w-full text-center px-3 py-2 rounded-lg text-xs font-semibold bg-[#142520] text-white border border-[#263d35]"
             >
-              Sign in
+              {t.sidebar.signIn}
             </Link>
             <Link
               href="/register"
               className="block w-full text-center px-3 py-2 rounded-lg text-xs font-bold bg-[#d4f36a] text-[#0b1714]"
             >
-              Create account
+              {t.sidebar.createAccount}
             </Link>
           </div>
         )}
@@ -347,14 +358,25 @@ export function AppShell({
           <Link href="/" className="inline-flex items-center" aria-label="Jomi360 Home">
             <JomiLogo variant="dark" size="sm" />
           </Link>
-          <button
-            type="button"
-            onClick={() => setDrawerOpen((v) => !v)}
-            aria-label="Toggle navigation"
-            className="p-2 rounded-lg hover:bg-[#142520]"
-          >
-            {drawerOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleLang}
+              aria-label="Toggle language between English and Bangla"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#142520] border border-[#263d35] text-white"
+            >
+              <Globe className="h-3 w-3 text-[#d4f36a]" />
+              <span>{t.nav.toggleLabel}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setDrawerOpen((v) => !v)}
+              aria-label="Toggle navigation"
+              className="p-2 rounded-lg hover:bg-[#142520]"
+            >
+              {drawerOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
         </header>
 
         <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
