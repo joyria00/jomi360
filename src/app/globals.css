@@ -21,14 +21,14 @@
 body {
   background-color: var(--jomi-bg);
   color: var(--jomi-dark);
-  font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-family: var(--font-sans), var(--font-bn), ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
 h1,
 h2,
 h3,
 .font-display {
-  font-family: var(--font-display), var(--font-sans), ui-sans-serif, sans-serif;
+  font-family: var(--font-display), var(--font-bn), var(--font-sans), ui-sans-serif, sans-serif;
 }
 
 @keyframes jomiFadeUp {

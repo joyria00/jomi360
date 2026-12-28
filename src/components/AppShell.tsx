@@ -6,6 +6,7 @@ import { useState } from "react";
 import {
   Compass,
   FilePlus2,
+  Globe,
   LogOut,
   MapPinned,
   Menu,
@@ -15,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { JomiLogo } from "@/components/JomiLogo";
+import { useLanguage } from "@/components/LanguageProvider";
 import type { SafeUser } from "@/lib/auth";
 
 const ROLE_LABELS: Record<SafeUser["role"], string> = {
@@ -42,6 +44,7 @@ export function AppShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const { lang, toggleLang, t } = useLanguage();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
 
@@ -99,66 +102,123 @@ export function AppShell({
   ].filter((item) => item.visible);
 
   if (!isAppWorkspace) {
+    const isHome = pathname === "/";
+    const publicLinks = [
+      { href: "/", label: t.nav.home, active: isHome },
+      { href: "/#about", label: t.nav.about, active: false },
+      { href: "/marketplace", label: t.nav.marketplace, active: pathname === "/marketplace" },
+      { href: "/advisor", label: t.nav.advisor, active: pathname === "/advisor" },
+      { href: "/#contact", label: t.nav.contact, active: false },
+    ];
+
     return (
       <div className="min-h-screen flex flex-col bg-[#f4f5ef] text-[#0b1714]">
-        <header className="fixed top-3 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1.5rem)] max-w-6xl rounded-2xl bg-[#0b1714]/65 backdrop-blur-xl text-white border border-white/15 shadow-[0_8px_32px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.16)]">
-          <div className="px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-6">
+        <header
+          className={`z-50 w-full ${
+            isHome
+              ? "fixed top-0 inset-x-0"
+              : "sticky top-0 bg-[#0b1714] border-b border-[#263d35]"
+          }`}
+        >
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+            {/* Left: Brand Logo */}
+            <div className="flex items-center shrink-0">
               <Link
                 href="/"
                 className="inline-flex items-center hover:opacity-90 transition-opacity"
                 aria-label="Jomi360 Home"
               >
-                <JomiLogo variant="dark" size="sm" />
+                <JomiLogo variant="dark" size="md" />
               </Link>
-              <nav className="hidden md:flex items-center gap-1" aria-label="Public navigation">
-                <Link
-                  href="/marketplace"
-                  className="px-3 py-1.5 rounded-xl text-xs font-semibold text-white/85 hover:bg-white/10 hover:text-[#d4f36a] transition-colors"
-                >
-                  Marketplace
-                </Link>
-                <Link
-                  href="/advisor"
-                  className="px-3 py-1.5 rounded-xl text-xs font-semibold text-white/85 hover:bg-white/10 hover:text-[#d4f36a] transition-colors"
-                >
-                  Advisor
-                </Link>
-                <Link
-                  href="/requirements"
-                  className="px-3 py-1.5 rounded-xl text-xs font-semibold text-white/85 hover:bg-white/10 hover:text-[#d4f36a] transition-colors"
-                >
-                  Requirements
-                </Link>
-              </nav>
             </div>
 
-            <div className="flex items-center gap-2">
+            {/* Center: Frosted glass pill nav (matching EverGreen reference) */}
+            <nav
+              aria-label="Public navigation"
+              className="hidden md:flex items-center gap-1 rounded-full bg-white/15 backdrop-blur-xl border border-white/25 p-1.5 shadow-[0_8px_28px_rgba(0,0,0,0.22),inset_0_1px_0_rgba(255,255,255,0.22)]"
+            >
+              {publicLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all whitespace-nowrap ${
+                    link.active
+                      ? "bg-white text-[#0b1714] shadow-sm"
+                      : "text-white/95 hover:bg-white/15"
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+
+            {/* Right: Language toggle (Eng <-> বাংলা) + Lime Sign Up pill */}
+            <div className="flex items-center gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={toggleLang}
+                aria-label="Toggle language between English and Bangla"
+                title={lang === "en" ? "Switch to Bangla" : "Switch to English"}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-white bg-white/10 backdrop-blur-md border border-white/20 hover:bg-white/20 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <Globe className="h-3.5 w-3.5" />
+                <span>{t.nav.toggleLabel}</span>
+              </button>
+
               {user ? (
                 <Link
                   href={user.role === "seller" ? "/seller" : "/marketplace"}
-                  className="px-4 py-1.5 rounded-xl text-xs font-bold bg-[#d4f36a] text-[#0b1714] hover:bg-[#c5e852] transition-colors"
+                  className="px-5 py-2.5 rounded-full text-xs font-bold bg-[#d4f36a] text-[#0b1714] hover:bg-[#c5e852] transition-colors shadow-md whitespace-nowrap"
                 >
-                  Open Workspace
+                  {t.nav.workspace}
                 </Link>
               ) : (
-                <>
-                  <Link
-                    href="/login"
-                    className="px-3 py-1.5 rounded-xl text-xs font-semibold text-white/90 hover:bg-white/10 transition-colors"
-                  >
-                    Sign in
-                  </Link>
-                  <Link
-                    href="/register"
-                    className="px-4 py-1.5 rounded-xl text-xs font-bold bg-[#d4f36a] text-[#0b1714] hover:bg-[#c5e852] transition-colors"
-                  >
-                    Get Started
-                  </Link>
-                </>
+                <Link
+                  href="/register"
+                  className="px-5 py-2.5 rounded-full text-xs font-bold bg-[#d4f36a] text-[#0b1714] hover:bg-[#c5e852] transition-colors shadow-md whitespace-nowrap"
+                >
+                  {t.nav.signUp}
+                </Link>
               )}
+
+              <button
+                type="button"
+                onClick={() => setDrawerOpen((v) => !v)}
+                aria-label="Toggle menu"
+                className="md:hidden p-2 rounded-full bg-white/15 text-white border border-white/20"
+              >
+                {drawerOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+              </button>
             </div>
           </div>
+
+          {drawerOpen ? (
+            <div className="md:hidden mx-4 mb-3 rounded-2xl bg-[#0b1714]/90 backdrop-blur-xl border border-white/15 p-3 space-y-1 shadow-xl">
+              {publicLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setDrawerOpen(false)}
+                  className={`block px-4 py-2 rounded-xl text-sm font-semibold ${
+                    link.active
+                      ? "bg-white text-[#0b1714]"
+                      : "text-white/90 hover:bg-white/10"
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              ))}
+              {!user ? (
+                <Link
+                  href="/login"
+                  onClick={() => setDrawerOpen(false)}
+                  className="block px-4 py-2 rounded-xl text-sm font-semibold text-[#d4f36a] hover:bg-white/10"
+                >
+                  {t.nav.signIn}
+                </Link>
+              ) : null}
+            </div>
+          ) : null}
         </header>
         <main className="flex-1">{children}</main>
       </div>

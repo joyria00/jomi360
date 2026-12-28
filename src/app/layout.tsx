@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google";
+import {
+  Noto_Sans_Bengali,
+  Plus_Jakarta_Sans,
+  Space_Grotesk,
+} from "next/font/google";
 import "./globals.css";
 import { getCurrentAuth } from "@/lib/auth";
 import { AppShell } from "@/components/AppShell";
 import { Footer } from "@/components/Footer";
+import { LanguageProvider } from "@/components/LanguageProvider";
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -14,6 +19,13 @@ const plusJakarta = Plus_Jakarta_Sans({
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
   variable: "--font-display",
+  display: "swap",
+});
+
+const notoBengali = Noto_Sans_Bengali({
+  subsets: ["bengali"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-bn",
   display: "swap",
 });
 
@@ -38,12 +50,15 @@ export default async function RootLayout({
   }
 
   return (
-    <html lang="en" className={`${plusJakarta.variable} ${spaceGrotesk.variable}`}>
+    <html
+      lang="en"
+      className={`${plusJakarta.variable} ${spaceGrotesk.variable} ${notoBengali.variable}`}
+    >
       <body className="min-h-screen flex flex-col bg-[#f4f5ef] text-[#0b1714] antialiased">
-        <AppShell user={auth?.user ?? null}>
-          {children}
-        </AppShell>
-        <Footer />
+        <LanguageProvider>
+          <AppShell user={auth?.user ?? null}>{children}</AppShell>
+          <Footer />
+        </LanguageProvider>
       </body>
     </html>
   );
