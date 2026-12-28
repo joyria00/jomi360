@@ -20,31 +20,33 @@ export function LandingClient() {
 
   return (
     <div className="bg-[#f4f5ef] text-[#0b1714]">
-      {/* Animated Aerial Map Hero with Light Frosted Veil */}
-      <section className="relative min-h-[86vh] bg-[#edf3e9] text-[#0b1714] overflow-hidden flex flex-col justify-center">
+      {/* High-Res Aerial Hero with Light Translucent Sheet & Popping Typography */}
+      <section className="relative min-h-[86vh] bg-[#0b1714] text-[#0b1714] overflow-hidden flex flex-col justify-center">
         <HeroMapScene />
 
-        {/* Light translucent sheet mask so the map stays lively while text pops crisply */}
-        <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-r from-[#f4f5ef]/95 via-[#f4f5ef]/78 to-[#f4f5ef]/30 backdrop-blur-[1.5px]" />
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-24 bg-gradient-to-b from-[#0b1714]/25 to-transparent" />
+        {/* Luminous light translucent veil keeps the vibrant photo rich & popping on the right */}
+        <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-r from-[#f4f5ef]/88 via-[#f4f5ef]/48 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-20 bg-gradient-to-b from-[#f4f5ef]/70 to-transparent" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-20 bg-gradient-to-t from-[#f4f5ef] to-transparent" />
 
-        {/* Popping Hero Typography */}
+        {/* Animated Popping Hero Typography */}
         <div className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-16">
           <div className="max-w-xl space-y-6">
-            <div className="animate-fade-up inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0b1714] text-[#d4f36a] text-xs font-bold shadow-md">
+            <div className="animate-fade-up inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0b1714] text-[#d4f36a] text-xs font-bold shadow-lg">
               <MapPin className="h-3.5 w-3.5" />
               {t.hero.badge}
             </div>
 
-            <h1 className="animate-fade-up animate-delay-1 font-display text-4xl sm:text-6xl font-bold tracking-tight leading-[1.06] text-[#0b1714]">
-              {t.hero.titleStart}{" "}
-              <span className="inline-block px-2.5 py-0.5 rounded-2xl bg-[#d4f36a] text-[#0b1714] shadow-sm">
+            <h1 className="font-display text-4xl sm:text-6xl font-bold tracking-tight leading-[1.08] text-[#0b1714] drop-shadow-[0_2px_12px_rgba(255,255,255,0.6)]">
+              <span className="animate-fade-up animate-delay-1 inline-block">
+                {t.hero.titleStart}
+              </span>{" "}
+              <span className="animate-highlight-pop inline-block px-3 py-0.5 rounded-2xl bg-[#d4f36a] text-[#0b1714] shadow-[0_8px_24px_rgba(11,23,20,0.18)]">
                 {t.hero.titleHighlight}
               </span>
             </h1>
 
-            <p className="animate-fade-up animate-delay-2 text-base sm:text-lg text-[#263d35] font-medium leading-relaxed max-w-md">
+            <p className="animate-fade-up animate-delay-2 text-base sm:text-lg text-[#0b1714] font-semibold leading-relaxed max-w-md drop-shadow-[0_1px_10px_rgba(255,255,255,0.8)]">
               {t.hero.subtitle}
             </p>
 

@@ -34,12 +34,12 @@ h3,
 @keyframes jomiPopIn {
   0% {
     opacity: 0;
-    transform: translateY(20px) scale(0.92);
-    filter: blur(4px);
+    transform: translateY(28px) scale(0.88);
+    filter: blur(5px);
   }
-  65% {
+  62% {
     opacity: 1;
-    transform: translateY(-3px) scale(1.02);
+    transform: translateY(-5px) scale(1.03);
     filter: blur(0);
   }
   100% {
@@ -49,80 +49,58 @@ h3,
   }
 }
 
-@keyframes jomiBuildingRise {
+@keyframes jomiKenBurns {
+  0% {
+    transform: scale(1.03) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.1) translate3d(-1.5%, -1%, 0);
+  }
+  100% {
+    transform: scale(1.03) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes jomiHighlightPop {
   0% {
     opacity: 0;
-    transform: translateY(14px) scaleY(0.75);
+    transform: scale(0.82) rotate(-1.5deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.05) rotate(0.6deg);
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scaleY(1);
+    transform: scale(1) rotate(0deg);
   }
 }
 
 @keyframes jomiPinFloat {
   0%,
   100% {
-    transform: translateY(0);
+    transform: translate(-50%, -50%) translateY(0);
   }
   50% {
-    transform: translateY(-5px);
-  }
-}
-
-@keyframes jomiPingSoft {
-  0% {
-    opacity: 0.7;
-    transform: scale(0.45);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.45);
-  }
-}
-
-@keyframes jomiPlotPulse {
-  0%,
-  100% {
-    fill-opacity: 0.16;
-  }
-  50% {
-    fill-opacity: 0.36;
-  }
-}
-
-@keyframes jomiLimeShimmer {
-  0%,
-  100% {
-    text-shadow: 0 0 18px rgba(212, 243, 106, 0.25);
-  }
-  50% {
-    text-shadow: 0 0 28px rgba(212, 243, 106, 0.55);
+    transform: translate(-50%, -50%) translateY(-6px);
   }
 }
 
 .animate-fade-up {
-  animation: jomiPopIn 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: jomiPopIn 0.78s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
-.animate-building-rise {
-  transform-box: fill-box;
-  transform-origin: center bottom;
-  animation: jomiBuildingRise 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+.animate-highlight-pop {
+  animation: jomiHighlightPop 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 260ms both;
+}
+
+.animate-ken-burns {
+  animation: jomiKenBurns 22s ease-in-out infinite;
+  will-change: transform;
 }
 
 .animate-pin-float {
-  animation: jomiPinFloat 3.6s ease-in-out infinite;
-}
-
-.animate-ping-soft {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: jomiPingSoft 2.8s ease-out infinite;
-}
-
-.animate-plot-pulse {
-  animation: jomiPlotPulse 4s ease-in-out infinite;
+  animation: jomiPinFloat 3.8s ease-in-out infinite;
 }
 
 .animate-delay-1 {
