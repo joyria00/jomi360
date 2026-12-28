@@ -17,6 +17,7 @@ const reviewDecisionSchema = z.object({
     "suspended",
     "expired",
     "escalate",
+    "keep",
   ]),
   note: z
     .string()
@@ -68,8 +69,9 @@ export async function POST(
 
     const now = new Date();
     const isEscalation = parsed.decision === "escalate";
+    const isKeep = parsed.decision === "keep";
     const nextStatus: typeof existing.publishedStatus =
-      parsed.decision === "escalate"
+      parsed.decision === "escalate" || parsed.decision === "keep"
         ? existing.publishedStatus
         : parsed.decision;
 
@@ -100,7 +102,11 @@ export async function POST(
       .values({
         listingId: id,
         fromStatus: existing.publishedStatus,
-        toStatus: isEscalation ? `${existing.publishedStatus} (escalated)` : nextStatus,
+        toStatus: isEscalation
+          ? `${existing.publishedStatus} (escalated)`
+          : isKeep
+            ? `${existing.publishedStatus} (kept after report review)`
+            : nextStatus,
         actorId: authRes.auth.user.id,
         actorRole: authRes.auth.user.role,
         note: parsed.note,
@@ -111,7 +117,7 @@ export async function POST(
     if (parsed.resolveReportId) {
       await db
         .update(listingReports)
-        .set({ status: "reviewed" })
+        .set({ status: isKeep ? "dismissed" : "reviewed" })
         .where(eq(listingReports.id, parsed.resolveReportId));
     }
 
@@ -120,10 +126,12 @@ export async function POST(
       actorRole: authRes.auth.user.role,
       action: isEscalation
         ? "review.escalated"
-        : `review.${parsed.decision}`,
+        : isKeep
+          ? "review.report_kept"
+          : `review.${parsed.decision}`,
       entityType: "land_listing",
       entityId: id,
-      changeSummary: `${isEscalation ? "Escalated" : parsed.decision} "${existing.title}": ${parsed.note}`,
+      changeSummary: `${isEscalation ? "Escalated" : isKeep ? "Kept listing after report" : parsed.decision} "${existing.title}": ${parsed.note}`,
     });
 
     return NextResponse.json({ listing: updated, historyEntry });

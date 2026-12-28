@@ -69,13 +69,30 @@ export async function GET(req: NextRequest) {
       return true;
     });
 
+    const listingMap = new Map(
+      allListings.map((l) => [
+        l.id,
+        {
+          title: l.title,
+          areaName: l.areaName,
+          publishedStatus: l.publishedStatus,
+          availabilityStatus: l.availabilityStatus,
+        },
+      ])
+    );
+
+    const enrichedReports = reports.map((rep) => ({
+      ...rep,
+      listing: listingMap.get(rep.listingId) ?? null,
+    }));
+
     const openReports = reports.filter((r) => r.status === "open").length;
 
     return NextResponse.json({
       listings: filteredListings,
       countsByStatus,
       openReports,
-      reports,
+      reports: enrichedReports,
       history,
     });
   } catch (err) {
