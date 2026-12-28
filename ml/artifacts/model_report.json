@@ -1,0 +1,162 @@
+{
+  "generated_at_utc": "2026-12-28T20:44:33.422466+00:00",
+  "status": "exploratory_research_prototype",
+  "feasibility_gate_note": "Dataset has 127 valid observations across 49 areas, with the consistent REHAB panel ending in 2010 and sparse asking/broker rows in 2015-2026. Models are validated strictly as exploratory decision-support ranges, not guaranteed forecasts.",
+  "dataset_audit": {
+    "total_raw_rows": 128,
+    "excluded_grade_x_rows": 1,
+    "valid_rows": 127,
+    "unique_areas": 49,
+    "year_min": 1975,
+    "year_max": 2026,
+    "grade_counts": {
+      "B": 94,
+      "C": 33
+    },
+    "zone_counts": {
+      "Dhaka city": 111,
+      "Fringe": 13,
+      "Outer": 3
+    },
+    "series_group_counts": {
+      "rehab_panel": 87,
+      "published_report": 19,
+      "asking_broker_listing": 19,
+      "derived": 2
+    }
+  },
+  "best_price_level_model": "RandomForest",
+  "price_level_benchmarks": {
+    "Ridge (Baseline)": {
+      "time_split_post_2010": {
+        "mae_log": 3.2898,
+        "rmse_log": 3.6242,
+        "r2_log": -8.9556,
+        "mae_lakh_bdt": 2785.85,
+        "rmse_lakh_bdt": 3771.92,
+        "spearman_rank": -0.2364
+      },
+      "location_group_kfold": {
+        "mae_log": 0.5366,
+        "rmse_log": 0.7481,
+        "r2_log": 0.8139,
+        "mae_lakh_bdt": 35.72,
+        "rmse_lakh_bdt": 87.03,
+        "spearman_rank": 0.8797
+      },
+      "interval_80_coverage": 0.7953,
+      "log_residual_q10": -0.9169,
+      "log_residual_q90": 0.9805
+    },
+    "RandomForest": {
+      "time_split_post_2010": {
+        "mae_log": 1.0866,
+        "rmse_log": 1.2744,
+        "r2_log": -0.231,
+        "mae_lakh_bdt": 99.46,
+        "rmse_lakh_bdt": 161.57,
+        "spearman_rank": 0.3682
+      },
+      "location_group_kfold": {
+        "mae_log": 0.4953,
+        "rmse_log": 0.6566,
+        "r2_log": 0.8566,
+        "mae_lakh_bdt": 33.82,
+        "rmse_lakh_bdt": 79.25,
+        "spearman_rank": 0.8972
+      },
+      "interval_80_coverage": 0.7953,
+      "log_residual_q10": -0.7834,
+      "log_residual_q90": 0.8645
+    },
+    "XGBoost": {
+      "time_split_post_2010": {
+        "mae_log": 1.6023,
+        "rmse_log": 1.7338,
+        "r2_log": -1.2785,
+        "mae_lakh_bdt": 113.35,
+        "rmse_lakh_bdt": 169.22,
+        "spearman_rank": 0.2982
+      },
+      "location_group_kfold": {
+        "mae_log": 0.4796,
+        "rmse_log": 0.6613,
+        "r2_log": 0.8545,
+        "mae_lakh_bdt": 34.28,
+        "rmse_lakh_bdt": 84.56,
+        "spearman_rank": 0.8937
+      },
+      "interval_80_coverage": 0.7953,
+      "log_residual_q10": -0.8069,
+      "log_residual_q90": 0.8364
+    }
+  },
+  "rehab_panel_growth_benchmarks_2000_to_2010": {
+    "Ridge (Baseline)": {
+      "train_rows_1990_2000": 22,
+      "test_rows_2000_2010": 21,
+      "mae_cagr_pct": 7.43,
+      "rmse_cagr_pct": 8.15,
+      "spearman_rank": 0.6272,
+      "above_median_directional_acc": 0.8095
+    },
+    "RandomForest": {
+      "train_rows_1990_2000": 22,
+      "test_rows_2000_2010": 21,
+      "mae_cagr_pct": 6.57,
+      "rmse_cagr_pct": 7.46,
+      "spearman_rank": 0.0,
+      "above_median_directional_acc": 0.5238
+    },
+    "XGBoost": {
+      "train_rows_1990_2000": 22,
+      "test_rows_2000_2010": 21,
+      "mae_cagr_pct": 7.68,
+      "rmse_cagr_pct": 8.85,
+      "spearman_rank": -0.5265,
+      "above_median_directional_acc": 0.4762
+    }
+  },
+  "top_feature_importances": [
+    {
+      "feature": "num__years_since_1975",
+      "importance": 0.7245
+    },
+    {
+      "feature": "num__cpi_2010_100",
+      "importance": 0.1094
+    },
+    {
+      "feature": "cat__zone_Dhaka city",
+      "importance": 0.0614
+    },
+    {
+      "feature": "num__log_population",
+      "importance": 0.0418
+    },
+    {
+      "feature": "num__has_cpi",
+      "importance": 0.0212
+    },
+    {
+      "feature": "cat__series_group_published_report",
+      "importance": 0.0103
+    },
+    {
+      "feature": "num__has_population",
+      "importance": 0.0093
+    },
+    {
+      "feature": "num__event_count",
+      "importance": 0.0084
+    },
+    {
+      "feature": "cat__zone_Fringe",
+      "importance": 0.006
+    },
+    {
+      "feature": "cat__series_group_rehab_panel",
+      "importance": 0.0039
+    }
+  ]
+}
