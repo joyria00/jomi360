@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import type { BuyerRequirementRecord, LandListingRecord } from "@/db/schema";
 import { DHAKA_PILOT_AREAS, LAND_TYPE_LABELS } from "@/lib/dhaka-areas";
+import { EXTRA_DHAKA_REGIONS } from "@/db/dhaka-bulk-seed";
 import { matchListingsToRequirement } from "@/lib/engines";
 import { findNearbyPois } from "@/lib/spatial";
 import { formatBdt, fromSqft, UNIT_LABELS } from "@/lib/units";
@@ -233,6 +234,11 @@ export function MarketplaceClient({
                   {DHAKA_PILOT_AREAS.map((a) => (
                     <option key={a.id} value={a.name}>
                       {a.name}
+                    </option>
+                  ))}
+                  {EXTRA_DHAKA_REGIONS.map((name) => (
+                    <option key={name} value={name}>
+                      {name}
                     </option>
                   ))}
                 </select>

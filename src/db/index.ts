@@ -2,6 +2,7 @@ import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
 import { drizzle, type NeonHttpDatabase } from "drizzle-orm/neon-http";
 import { count } from "drizzle-orm";
 import * as schema from "./schema";
+import { DHAKA_BULK_SEED_LISTINGS } from "./dhaka-bulk-seed";
 
 export type AppDb = NeonHttpDatabase<typeof schema>;
 
@@ -472,11 +473,16 @@ export async function ensureSchema(): Promise<void> {
         await sql.query(stmt);
       }
       const db = drizzle(sql, { schema });
-      const [{ value: existingCount }] = await db
-        .select({ value: count() })
+      const existingRows = await db
+        .select({ title: schema.landListings.title })
         .from(schema.landListings);
-      if (existingCount === 0) {
-        await db.insert(schema.landListings).values(PILOT_SEED_LISTINGS);
+      const existingTitles = new Set(existingRows.map((r) => r.title));
+      const toInsert = [
+        ...(existingRows.length === 0 ? PILOT_SEED_LISTINGS : []),
+        ...DHAKA_BULK_SEED_LISTINGS,
+      ].filter((row) => !existingTitles.has(row.title));
+      if (toInsert.length > 0) {
+        await db.insert(schema.landListings).values(toInsert);
       }
       const [{ value: srcCount }] = await db
         .select({ value: count() })
