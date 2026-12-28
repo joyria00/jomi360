@@ -99,7 +99,7 @@ export function AdvisorClient() {
               type="number"
               required
               min={1}
-              step={500000}
+              step={1}
               value={budgetMaxBdt}
               onChange={(e) => setBudgetMaxBdt(e.target.value)}
               className="w-full rounded-lg border border-[#d0d4ce] px-3 py-2 text-xs bg-[#f9faf7]"

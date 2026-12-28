@@ -691,7 +691,7 @@ export function SellerPortalClient({
                   type="number"
                   required
                   min={1}
-                  step={100000}
+                  step={1}
                   value={askingPriceBdt}
                   onChange={(e) => setAskingPriceBdt(e.target.value)}
                   className="w-full rounded-lg border border-[#d0d4ce] px-3 py-2 text-xs"

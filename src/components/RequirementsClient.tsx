@@ -317,7 +317,7 @@ export function RequirementsClient({
                 id="req-bmin"
                 type="number"
                 min={0}
-                step={100000}
+                step={1}
                 value={form.budgetMinBdt}
                 onChange={(e) => setForm((p) => ({ ...p, budgetMinBdt: e.target.value }))}
                 placeholder="e.g. 8000000"
@@ -333,7 +333,7 @@ export function RequirementsClient({
                 type="number"
                 required
                 min={1}
-                step={100000}
+                step={1}
                 value={form.budgetMaxBdt}
                 onChange={(e) => setForm((p) => ({ ...p, budgetMaxBdt: e.target.value }))}
                 className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
