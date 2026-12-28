@@ -1,8 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import { and, asc, desc, eq, lte, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gte, ilike, lte, or, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { ensureSchema, getDb, isDatabaseConfigured } from "@/db";
-import { landListings, LAND_TYPES, PLOT_SIZE_UNITS, type LandType } from "@/db/schema";
+import {
+  landListings,
+  LAND_TYPES,
+  PLOT_SIZE_UNITS,
+  type LandType,
+  type PlotSizeUnit,
+} from "@/db/schema";
 import { getCurrentAuth } from "@/lib/auth";
 import { toSqft } from "@/lib/units";
 import { recordAuditLog } from "@/lib/audit";
@@ -55,7 +61,15 @@ export async function GET(req: NextRequest) {
     // SRC-02: Indexed server-side filtering, sorting, and pagination
     const area = sp.get("area");
     const landType = sp.get("landType");
+    const q = sp.get("q")?.trim();
+    const minBudgetRaw = sp.get("minBudget");
     const maxBudgetRaw = sp.get("maxBudget");
+    const minSizeRaw = sp.get("minSize");
+    const maxSizeRaw = sp.get("maxSize");
+    const sizeUnitRaw = sp.get("sizeUnit") ?? "katha";
+    const minRoadWidthRaw = sp.get("minRoadWidth");
+    const maxTransitKmRaw = sp.get("maxTransitKm");
+    const roadAccessOnly = sp.get("roadAccessOnly") === "true";
     const sort = sp.get("sort") ?? "newest";
     const pageRaw = Number(sp.get("page") ?? "1");
     const limitRaw = Number(sp.get("limit") ?? "12");
@@ -82,11 +96,57 @@ export async function GET(req: NextRequest) {
     ) {
       conditions.push(eq(landListings.landType, landType as LandType));
     }
+    if (q) {
+      const pattern = `%${q}%`;
+      const qCond = or(
+        ilike(landListings.title, pattern),
+        ilike(landListings.areaName, pattern),
+        ilike(landListings.mouza, pattern),
+        ilike(landListings.description, pattern)
+      );
+      if (qCond) conditions.push(qCond);
+    }
+    if (minBudgetRaw) {
+      const minBudget = Number(minBudgetRaw);
+      if (Number.isFinite(minBudget) && minBudget > 0) {
+        conditions.push(gte(landListings.askingPriceBdt, Math.floor(minBudget)));
+      }
+    }
     if (maxBudgetRaw) {
       const maxBudget = Number(maxBudgetRaw);
       if (Number.isFinite(maxBudget) && maxBudget > 0) {
         conditions.push(lte(landListings.askingPriceBdt, Math.floor(maxBudget)));
       }
+    }
+    const validUnit: PlotSizeUnit = (PLOT_SIZE_UNITS as readonly string[]).includes(sizeUnitRaw)
+      ? (sizeUnitRaw as PlotSizeUnit)
+      : "katha";
+    if (minSizeRaw) {
+      const minSize = Number(minSizeRaw);
+      if (Number.isFinite(minSize) && minSize > 0) {
+        conditions.push(gte(landListings.normalizedSizeSqft, toSqft(minSize, validUnit)));
+      }
+    }
+    if (maxSizeRaw) {
+      const maxSize = Number(maxSizeRaw);
+      if (Number.isFinite(maxSize) && maxSize > 0) {
+        conditions.push(lte(landListings.normalizedSizeSqft, toSqft(maxSize, validUnit)));
+      }
+    }
+    if (minRoadWidthRaw) {
+      const minRoad = Number(minRoadWidthRaw);
+      if (Number.isFinite(minRoad) && minRoad > 0) {
+        conditions.push(gte(landListings.roadWidthFt, Math.floor(minRoad)));
+      }
+    }
+    if (maxTransitKmRaw) {
+      const maxTransit = Number(maxTransitKmRaw);
+      if (Number.isFinite(maxTransit) && maxTransit > 0) {
+        conditions.push(lte(landListings.distanceToTransitKm, maxTransit));
+      }
+    }
+    if (roadAccessOnly) {
+      conditions.push(gte(landListings.roadWidthFt, 1));
     }
 
     const orderByClause =
