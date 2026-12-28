@@ -30,11 +30,20 @@ interface AuditPayload {
   };
 }
 
+interface EnrichedReport extends ListingReportRecord {
+  listing?: {
+    title: string;
+    areaName: string;
+    publishedStatus: string;
+    availabilityStatus: string;
+  } | null;
+}
+
 interface ReviewQueuePayload {
   listings: LandListingRecord[];
   countsByStatus: Record<string, number>;
   openReports: number;
-  reports: ListingReportRecord[];
+  reports: EnrichedReport[];
   history: ListingStatusHistoryRecord[];
 }
 
@@ -163,14 +172,19 @@ export function AdminAuditClient({ initialFresh }: { initialFresh: boolean }) {
       | "more_info_required"
       | "suspended"
       | "expired"
-      | "escalate",
+      | "escalate"
+      | "keep",
     resolveReportId?: string
   ) {
     setError(null);
     setFeedback(null);
     const noteToSend =
       decisionNote.trim() ||
-      (resolveReportId ? "Reviewed user report and took moderation action." : "");
+      (resolveReportId
+        ? decision === "keep"
+          ? "Reviewed user report and decided to keep listing active."
+          : "Reviewed user report and suspended listing."
+        : "");
     if (noteToSend.length < 5) {
       setError("Enter a mandatory reviewer note (min 5 characters) before recording a decision (ADM-02).");
       return;
@@ -623,26 +637,71 @@ export function AdminAuditClient({ initialFresh }: { initialFresh: boolean }) {
             queueData.reports.map((rep) => (
               <div
                 key={rep.id}
-                className="rounded-2xl bg-white border border-[#d0d4ce] p-4 flex flex-wrap items-center justify-between gap-3"
+                className="rounded-2xl bg-white border border-[#d0d4ce] p-5 space-y-3"
               >
-                <div className="space-y-1">
-                  <div className="text-xs font-bold text-[#0b1714]">{rep.reason}</div>
-                  <div className="text-[11px] text-[#7a847f]">
-                    Listing ID: {rep.listingId} · Status: {rep.status} ·{" "}
-                    {new Date(rep.createdAt).toLocaleString()}
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                          rep.status === "open"
+                            ? "bg-rose-100 text-rose-800"
+                            : rep.status === "dismissed"
+                              ? "bg-[#e8f1e9] text-[#0b1714]"
+                              : "bg-amber-100 text-amber-800"
+                        }`}
+                      >
+                        {rep.status}
+                      </span>
+                      <span className="text-sm font-bold text-[#0b1714]">
+                        {rep.listing?.title ?? `Listing ${rep.listingId.slice(0, 8)}`}
+                      </span>
+                      {rep.listing ? (
+                        <span className="text-[11px] text-[#7a847f]">
+                          ({rep.listing.areaName} · {rep.listing.publishedStatus})
+                        </span>
+                      ) : null}
+                    </div>
+                    <div className="rounded-xl bg-[#f9faf7] border border-[#dde7d8] px-3 py-2 text-xs text-[#0b1714]">
+                      <strong className="text-[#70853f]">Report Reason:</strong>{" "}
+                      {rep.reason}
+                    </div>
+                    <div className="text-[11px] text-[#7a847f]">
+                      Submitted {new Date(rep.createdAt).toLocaleString()} ·{" "}
+                      <a
+                        href={`/listings/${rep.listingId}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="underline font-semibold text-[#0b1714]"
+                      >
+                        View Plot →
+                      </a>
+                    </div>
                   </div>
+
+                  {rep.status === "open" ? (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void handleDecision(rep.listingId, "suspended", rep.id)
+                        }
+                        className="px-3.5 py-2 rounded-lg bg-rose-700 text-white text-xs font-bold hover:bg-rose-800 cursor-pointer"
+                      >
+                        Suspend Listing
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void handleDecision(rep.listingId, "keep", rep.id)
+                        }
+                        className="px-3.5 py-2 rounded-lg bg-[#0b1714] text-[#d4f36a] text-xs font-bold hover:bg-[#142520] cursor-pointer"
+                      >
+                        Keep Listing
+                      </button>
+                    </div>
+                  ) : null}
                 </div>
-                {rep.status === "open" ? (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      void handleDecision(rep.listingId, "suspended", rep.id)
-                    }
-                    className="px-3 py-1.5 rounded-lg bg-rose-700 text-white text-xs font-bold cursor-pointer"
-                  >
-                    Suspend Listing &amp; Resolve
-                  </button>
-                ) : null}
               </div>
             ))
           )}
