@@ -1,8 +1,6 @@
 /**
  * Global English -> Bangla phrase dictionary for app-wide translation.
- * Keys are exact trimmed UI strings rendered across Jomi360 pages.
- * Used by LanguageProvider when lang === "bn" to translate pages seamlessly
- * without requiring every legacy component to be rewritten.
+ * Uses natural, easy-to-understand Bangla for all UI text across Jomi360.
  */
 export const BN_PHRASE_MAP: Record<string, string> = {
   // Brand & Global Navigation
@@ -32,10 +30,68 @@ export const BN_PHRASE_MAP: Record<string, string> = {
   "Pilot": "পাইলট",
   "Buyer / Investor": "ক্রেতা / বিনিয়োগকারী",
   "Seller": "বিক্রেতা",
+  "Seller / Landowner": "বিক্রেতা / জমির মালিক",
   "Reviewer / Admin": "রিভিউয়ার / অ্যাডমিন",
   "Investor": "বিনিয়োগকারী",
   "Buyer": "ক্রেতা",
   "Find Land. Invest Wisely.": "সঠিক জমি খুঁজুন। বুদ্ধিমানের সাথে বিনিয়োগ করুন।",
+
+  // Login Page (Full sentences)
+  "Welcome back to verified land discovery.": "যাচাইকৃত জমি অনুসন্ধানে আবার স্বাগতম।",
+  "Sign in with your email or Bangladesh mobile number to access saved requirements, interactive Dhaka maps, and direct seller enquiries.":
+    "সংরক্ষিত চাহিদা, ঢাকার ইন্টারেক্টিভ ম্যাপ এবং সরাসরি বিক্রেতার সাথে যোগাযোগ করতে আপনার ইমেইল বা বাংলাদেশি মোবাইল নম্বর দিয়ে সাইন ইন করুন।",
+  "Salted bcrypt authentication & expiring sessions": "সুরক্ষিত পাসওয়ার্ড এনক্রিপশন ও মেয়াদযুক্ত সেশন",
+  "Privacy-gated contact visibility": "গোপনীয়তা-সুরক্ষিত যোগাযোগ তথ্য",
+  "Enter your registered email or mobile number and password.":
+    "আপনার নিবন্ধিত ইমেইল বা মোবাইল নম্বর এবং পাসওয়ার্ড দিন।",
+  "Email or mobile number": "ইমেইল অথবা মোবাইল নম্বর",
+  "Enter your password": "আপনার পাসওয়ার্ড দিন",
+  "New to Jomi360?": "জমি৩৬০-তে নতুন?",
+  "Create an account": "একটি অ্যাকাউন্ট খুলুন",
+  "you@example.com or 01712345678": "you@example.com অথবা 01712345678",
+
+  // Register Page (Full sentences & NID section)
+  "Create your Jomi360 account.": "আপনার জমি৩৬০ অ্যাকাউন্ট তৈরি করুন।",
+  "Choose Buyer/Investor mode to save requirements and rank Dhaka areas, or Seller mode to submit plots for review.":
+    "চাহিদা সংরক্ষণ ও ঢাকার এলাকা র‍্যাংক করতে ক্রেতা/বিনিয়োগকারী মোড, অথবা প্লট জমা দিতে বিক্রেতা মোড বেছে নিন।",
+  "Register with an email address or Bangladesh mobile number.":
+    "ইমেইল অথবা বাংলাদেশি মোবাইল নম্বর দিয়ে নিবন্ধন করুন।",
+  "Full name": "পূর্ণ নাম",
+  "e.g. Rupsana Akter Joyria": "যেমন: রুপসানা আক্তার জয়রিয়া",
+  "Email address": "ইমেইল ঠিকানা",
+  "(or phone)": "(অথবা ফোন)",
+  "Mobile number": "মোবাইল নম্বর",
+  "(BD or E.164)": "(বাংলাদেশি নম্বর)",
+  "Password": "পাসওয়ার্ড",
+  "(min 8 characters)": "(কমপক্ষে ৮ অক্ষর)",
+  "At least 8 characters": "কমপক্ষে ৮টি অক্ষর লিখুন",
+  "Primary account role": "অ্যাকাউন্টের মূল ভূমিকা",
+  "Save land requirements, search plots, and run advisor workflows.":
+    "জমির চাহিদা সংরক্ষণ করুন, প্লট খুঁজুন এবং অ্যাডভাইজার ব্যবহার করুন।",
+  "Submit land details & private documents for review (future module).":
+    "পর্যালোচনার জন্য জমির তথ্য ও ব্যক্তিগত কাগজপত্র জমা দিন।",
+  "Starting workflow mode": "শুরুর কাজের মোড",
+  "Buyer mode (known area, size & budget)": "ক্রেতা মোড (এলাকা, মাপ ও বাজেট জানা আছে)",
+  "Investor mode (discover areas first)": "বিনিয়োগকারী মোড (আগে সম্ভাবনাময় এলাকা খুঁজুন)",
+  "NID Verification": "জাতীয় পরিচয়পত্র (NID) যাচাই",
+  "(Buyer, Seller & Investor)": "(ক্রেতা, বিক্রেতা ও বিনিয়োগকারী)",
+  "Upload your National ID (NID) as part of authentication. An admin will verify this document before granting full system access.":
+    "পরিচয় নিশ্চিত করতে আপনার জাতীয় পরিচয়পত্র (NID) আপলোড করুন। অ্যাডমিন এটি যাচাই করার পর সিস্টেমে পূর্ণ অ্যাক্সেস দেওয়া হবে।",
+  "NID Number": "এনআইডি নম্বর",
+  "10, 13, or 17 digit NID": "১০, ১৩ বা ১৭ সংখ্যার এনআইডি নম্বর",
+  "NID Document (PDF, JPG, PNG · max 10 MB)": "এনআইডি ফাইল (PDF, JPG, PNG · সর্বোচ্চ ১০ মেগাবাইট)",
+  "Already have an account?": "আগে থেকেই অ্যাকাউন্ট আছে?",
+  "Don't have an account?": "অ্যাকাউন্ট নেই?",
+  "Signing in...": "সাইন ইন হচ্ছে...",
+  "Creating account...": "অ্যাকাউন্ট তৈরি হচ্ছে...",
+
+  // Password Reset
+  "Forgot password?": "পাসওয়ার্ড ভুলে গেছেন?",
+  "Reset Password": "পাসওয়ার্ড রিসেট",
+  "Registered email or mobile number": "নিবন্ধিত ইমেইল বা মোবাইল নম্বর",
+  "Send Reset Code": "রিসেট কোড পাঠান",
+  "Requesting code...": "কোড পাঠানো হচ্ছে...",
+  "6-digit verification code": "৬ সংখ্যার যাচাইকরণ কোড",
 
   // Common Buttons & States
   "Search": "খুঁজুন",
@@ -105,27 +161,6 @@ export const BN_PHRASE_MAP: Record<string, string> = {
   "Optional": "ঐচ্ছিক",
   "Required": "আবশ্যক",
 
-  // Auth Pages
-  "Welcome back": "আবার স্বাগতম",
-  "Sign in to your Jomi360 account": "আপনার জমি৩৬০ অ্যাকাউন্টে সাইন ইন করুন",
-  "Create your Jomi360 account": "আপনার জমি৩৬০ অ্যাকাউন্ট তৈরি করুন",
-  "Email or Phone": "ইমেইল অথবা ফোন",
-  "Email or Phone Number": "ইমেইল অথবা ফোন নম্বর",
-  "Email": "ইমেইল",
-  "Phone": "ফোন",
-  "Phone Number": "ফোন নম্বর",
-  "Password": "পাসওয়ার্ড",
-  "Confirm Password": "পাসওয়ার্ড নিশ্চিত করুন",
-  "Full Name": "পূর্ণ নাম",
-  "Name": "নাম",
-  "Role": "ভূমিকা",
-  "Forgot password?": "পাসওয়ার্ড ভুলে গেছেন?",
-  "Reset Password": "পাসওয়ার্ড রিসেট",
-  "Already have an account?": "আগে থেকেই অ্যাকাউন্ট আছে?",
-  "Don't have an account?": "অ্যাকাউন্ট নেই?",
-  "Signing in...": "সাইন ইন হচ্ছে...",
-  "Creating account...": "অ্যাকাউন্ট তৈরি হচ্ছে...",
-
   // Marketplace & Map
   "Verified Land Marketplace": "যাচাইকৃত ল্যান্ড মার্কেটপ্লেস",
   "Pillar A — Verified Land Marketplace": "পিলার এ — যাচাইকৃত ল্যান্ড মার্কেটপ্লেস",
@@ -190,7 +225,7 @@ export const BN_PHRASE_MAP: Record<string, string> = {
   "Title": "শিরোনাম",
   "My Requirements": "আমার চাহিদাসমূহ",
 
-  // Advisor (Pillar B)
+  // Advisor
   "Find Promising Areas": "সম্ভাবনাময় এলাকা খুঁজুন",
   "Ranked Dhaka Areas": "র‍্যাংককৃত ঢাকা এলাকা",
   "Area Score": "এলাকা স্কোর",
@@ -245,7 +280,7 @@ export const BN_PHRASE_MAP: Record<string, string> = {
   "Status History": "স্ট্যাটাস ইতিহাস",
   "Escalate Ownership": "মালিকানা এস্কেলেট করুন",
   "Suspend Immediately": "তাৎক্ষণিক স্থগিত করুন",
-  "Request Info": "তথ্য চাইুন",
+  "Request Info": "তথ্য চান",
   "Re-authenticate": "পুনরায় যাচাই করুন",
   "Verify Password": "পাসওয়ার্ড যাচাই করুন",
   "Age": "বয়স",
@@ -282,16 +317,21 @@ export const BN_PHRASE_MAP: Record<string, string> = {
   "Dhaka": "ঢাকা",
 };
 
+const LOWER_BN_MAP: Record<string, string> = Object.fromEntries(
+  Object.entries(BN_PHRASE_MAP).map(([k, v]) => [k.toLowerCase(), v])
+);
+
 /**
- * Translate a string from English to Bangla if an exact (trimmed) match exists,
- * preserving leading/trailing whitespace.
+ * Translate a string from English to Bangla if an exact or case-insensitive
+ * trimmed match exists, preserving leading/trailing whitespace.
  */
 export function translateTextToBn(raw: string): string | null {
   const trimmed = raw.trim();
   if (!trimmed) return null;
-  const translated = BN_PHRASE_MAP[trimmed];
+  const translated = BN_PHRASE_MAP[trimmed] ?? LOWER_BN_MAP[trimmed.toLowerCase()];
   if (!translated) return null;
-  const leading = raw.slice(0, raw.indexOf(trimmed));
-  const trailing = raw.slice(raw.indexOf(trimmed) + trimmed.length);
+  const start = raw.indexOf(trimmed);
+  const leading = raw.slice(0, start);
+  const trailing = raw.slice(start + trimmed.length);
   return `${leading}${translated}${trailing}`;
 }
