@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getCurrentAuth } from "@/lib/auth";
 import { LoginForm } from "@/components/AuthForms";
 import { CheckCircle2 } from "lucide-react";
+import { JomiLogo } from "@/components/JomiLogo";
 
 export const dynamic = "force-dynamic";
 
@@ -21,10 +22,8 @@ export default async function LoginPage({
     <div className="max-w-4xl mx-auto my-8 sm:my-12 px-4">
       <div className="grid md:grid-cols-12 rounded-2xl overflow-hidden border border-[#d0d4ce] bg-white shadow-sm">
         <div className="md:col-span-5 bg-[#0b1714] text-white p-7 flex flex-col justify-between space-y-6">
-          <div className="space-y-3">
-            <span className="inline-block px-2.5 py-1 rounded-full bg-[#142520] border border-[#263d35] text-[#d4f36a] text-[11px] font-bold">
-              Jomi360 · Dhaka Pilot
-            </span>
+          <div className="space-y-4">
+            <JomiLogo variant="dark" size="lg" showTagline />
             <h1 className="text-2xl font-bold leading-tight">
               Welcome back to verified land discovery.
             </h1>

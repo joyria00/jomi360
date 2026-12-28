@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { Menu, X, ShieldCheck, LogOut, UserCircle2, SlidersHorizontal } from "lucide-react";
+import { JomiLogo } from "@/components/JomiLogo";
 import type { SafeUser } from "@/lib/auth";
 
 const ROLE_LABELS: Record<SafeUser["role"], string> = {
@@ -48,11 +49,8 @@ export function Navbar({ user }: { user: SafeUser | null }) {
             href="/"
             className="flex items-center gap-2 font-bold text-lg tracking-tight text-slate-900"
           >
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-700 text-white text-sm font-bold">
-              J3
-            </span>
-            <span>Jomi360</span>
-            <span className="hidden sm:inline-block text-xs font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <JomiLogo variant="light" size="sm" />
+            <span className="hidden sm:inline-block text-xs font-medium px-2 py-0.5 rounded-full bg-[#e8f1e9] text-[#0b1714] border border-[#dde7d8]">
               Dhaka Pilot
             </span>
           </Link>

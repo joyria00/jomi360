@@ -1,16 +1,16 @@
+import { JomiLogo } from "@/components/JomiLogo";
+
 export function Footer() {
   return (
     <footer className="bg-[#0b1714] text-[#e8f1e9] border-t border-[#263d35]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-3 text-xs">
-        <div className="flex flex-wrap items-center justify-between gap-2 font-semibold text-white">
-          <div className="flex items-center gap-2">
-            <span className="inline-flex h-6 w-6 items-center justify-center rounded bg-[#d4f36a] text-[#0b1714] text-[11px] font-extrabold">
-              J3
-            </span>
-            <span>Jomi360 — Dhaka Pilot Zone</span>
+        <div className="flex flex-wrap items-center justify-between gap-3 font-semibold text-white">
+          <div className="flex items-center gap-3">
+            <JomiLogo variant="dark" size="sm" />
+            <span className="text-[#808681] font-normal">· Dhaka Pilot Zone</span>
           </div>
           <span className="text-[#d4f36a]">
-            Verified dalal-free discovery &amp; decision-support platform
+            Find land. Invest wisely.
           </span>
         </div>
         <p className="text-[#808681] leading-relaxed">

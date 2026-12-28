@@ -14,6 +14,7 @@ import {
   UserCircle2,
   X,
 } from "lucide-react";
+import { JomiLogo } from "@/components/JomiLogo";
 import type { SafeUser } from "@/lib/auth";
 
 const ROLE_LABELS: Record<SafeUser["role"], string> = {
@@ -105,9 +106,10 @@ export function AppShell({
             <div className="flex items-center gap-6">
               <Link
                 href="/"
-                className="font-display font-bold text-lg tracking-tight text-white hover:text-[#d4f36a] transition-colors"
+                className="inline-flex items-center hover:opacity-90 transition-opacity"
+                aria-label="Jomi360 Home"
               >
-                Jomi360
+                <JomiLogo variant="dark" size="sm" />
               </Link>
               <nav className="hidden md:flex items-center gap-1" aria-label="Public navigation">
                 <Link
@@ -166,11 +168,8 @@ export function AppShell({
   const sidebarContent = (
     <div className="flex flex-col h-full bg-[#0b1714] text-white">
       <div className="h-16 px-5 flex items-center justify-between border-b border-[#263d35]">
-        <Link href="/" className="flex items-center gap-2.5 font-bold text-base tracking-tight">
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#d4f36a] text-[#0b1714] text-sm font-extrabold">
-            J3
-          </span>
-          <span>Jomi360</span>
+        <Link href="/" className="inline-flex items-center" aria-label="Jomi360 Home">
+          <JomiLogo variant="dark" size="md" />
         </Link>
         <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#142520] text-[#d4f36a] border border-[#263d35]">
           Pilot
@@ -259,11 +258,8 @@ export function AppShell({
 
       <div className="flex-1 min-w-0 flex flex-col">
         <header className="lg:hidden sticky top-0 z-30 h-14 bg-[#0b1714] text-white px-4 flex items-center justify-between border-b border-[#263d35]">
-          <Link href="/" className="flex items-center gap-2 font-bold text-base">
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-[#d4f36a] text-[#0b1714] text-xs font-extrabold">
-              J3
-            </span>
-            <span>Jomi360</span>
+          <Link href="/" className="inline-flex items-center" aria-label="Jomi360 Home">
+            <JomiLogo variant="dark" size="sm" />
           </Link>
           <button
             type="button"
