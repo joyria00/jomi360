@@ -31,7 +31,8 @@ const editListingSchema = z.object({
   landType: z.enum(LAND_TYPES).optional(),
   roadWidthFt: z.number().int().min(4).max(300).nullable().optional(),
   distanceToTransitKm: z.number().min(0.1).max(50).nullable().optional(),
-  description: z.string().trim().min(10).max(2000).optional(),
+  description: z.string().trim().min(10).max(4000).optional(),
+  photos: z.array(z.string().max(3_000_000)).max(4).optional(),
   availabilityStatus: z.enum(["active", "sold", "inactive"]).optional(),
 });
 
@@ -183,6 +184,7 @@ export async function PATCH(
             ? parsed.distanceToTransitKm
             : existing.distanceToTransitKm,
         description: parsed.description ?? existing.description,
+        photos: parsed.photos !== undefined ? parsed.photos : existing.photos,
         availabilityStatus: parsed.availabilityStatus ?? existing.availabilityStatus,
         publishedStatus: nextPublishedStatus,
         nearbyFeatures: nearby,

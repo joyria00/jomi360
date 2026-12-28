@@ -163,6 +163,7 @@ const SCHEMA_STATEMENTS = [
   `ALTER TABLE land_listings ADD COLUMN IF NOT EXISTS escalation_reason text;`,
   `ALTER TABLE land_listings ADD COLUMN IF NOT EXISTS last_confirmed_at timestamptz NOT NULL DEFAULT now();`,
   `ALTER TABLE land_listings ADD COLUMN IF NOT EXISTS expires_at timestamptz;`,
+  `ALTER TABLE land_listings ADD COLUMN IF NOT EXISTS photos jsonb NOT NULL DEFAULT '[]'::jsonb;`,
   `CREATE TABLE IF NOT EXISTS listing_documents (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     listing_id uuid NOT NULL REFERENCES land_listings(id) ON DELETE CASCADE,
