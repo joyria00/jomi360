@@ -62,6 +62,29 @@ export const PUBLISHED_STATUSES = [
 ] as const;
 export type PublishedStatus = (typeof PUBLISHED_STATUSES)[number];
 
+export const SELLER_AUTHORITY_TYPES = ["owner", "co_owner", "representative"] as const;
+export type SellerAuthorityType = (typeof SELLER_AUTHORITY_TYPES)[number];
+
+export const DOCUMENT_TYPES = [
+  "deed",
+  "khatian",
+  "mutation",
+  "khajna",
+  "nid",
+  "power_of_attorney",
+  "other",
+] as const;
+export type DocumentType = (typeof DOCUMENT_TYPES)[number];
+
+export const PROVENANCE_LABELS = [
+  "verified",
+  "seller-declared",
+  "externally sourced",
+  "estimated",
+  "missing",
+] as const;
+export type ProvenanceLabel = (typeof PROVENANCE_LABELS)[number];
+
 export const users = pgTable(
   "users",
   {
@@ -92,6 +115,34 @@ export const users = pgTable(
     index("users_role_idx").on(table.role),
     index("users_status_idx").on(table.accountStatus),
   ]
+);
+
+export const sellerProfiles = pgTable(
+  "seller_profiles",
+  {
+    userId: uuid("user_id")
+      .primaryKey()
+      .references(() => users.id, { onDelete: "cascade" }),
+    authorityType: text("authority_type")
+      .$type<SellerAuthorityType>()
+      .default("owner")
+      .notNull(),
+    nidReference: text("nid_reference"),
+    authorityNotes: text("authority_notes"),
+    identityStatus: text("identity_status")
+      .$type<"Not submitted" | "Pending" | "Reviewed" | "Unable to verify">()
+      .default("Not submitted")
+      .notNull(),
+    authorityStatus: text("authority_status")
+      .$type<"Not reviewed" | "Evidence requested" | "Reviewed" | "Rejected">()
+      .default("Not reviewed")
+      .notNull(),
+    reviewerNote: text("reviewer_note"),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index("seller_profiles_auth_status_idx").on(table.authorityStatus)]
 );
 
 export const sessions = pgTable(
@@ -175,6 +226,8 @@ export const landListings = pgTable(
     title: text("title").notNull(),
     areaName: text("area_name").notNull(),
     mouza: text("mouza").notNull(),
+    khatianRef: text("khatian_ref"),
+    dagRef: text("dag_ref"),
     latitude: doublePrecision("latitude").notNull(),
     longitude: doublePrecision("longitude").notNull(),
     coordinateSource: text("coordinate_source").default("OSM / Seller Pin").notNull(),
@@ -192,6 +245,10 @@ export const landListings = pgTable(
     distanceToTransitKm: doublePrecision("distance_to_transit_km"),
     description: text("description").notNull(),
     nearbyFeatures: jsonb("nearby_features").$type<string[]>().default([]).notNull(),
+    fieldProvenance: jsonb("field_provenance")
+      .$type<Record<string, ProvenanceLabel>>()
+      .default({})
+      .notNull(),
     accountReviewStatus: text("account_review_status").default("Reviewed").notNull(),
     authorityReviewStatus: text("authority_review_status").default("Reviewed").notNull(),
     propertyReviewStatus: text("property_review_status").default("Location checked").notNull(),
@@ -204,9 +261,14 @@ export const landListings = pgTable(
       .$type<"active" | "sold" | "inactive">()
       .default("active")
       .notNull(),
+    duplicateFlag: boolean("duplicate_flag").default(false).notNull(),
+    escalated: boolean("escalated").default(false).notNull(),
+    escalationReason: text("escalation_reason"),
     isPilotDemo: boolean("is_pilot_demo").default(false).notNull(),
     reviewerNote: text("reviewer_note"),
     reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    lastConfirmedAt: timestamp("last_confirmed_at", { withTimezone: true }).defaultNow().notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
@@ -214,6 +276,42 @@ export const landListings = pgTable(
     index("land_listings_pub_idx").on(table.publishedStatus, table.availabilityStatus),
     index("land_listings_area_idx").on(table.areaName),
   ]
+);
+
+export const listingDocuments = pgTable(
+  "listing_documents",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    listingId: uuid("listing_id")
+      .notNull()
+      .references(() => landListings.id, { onDelete: "cascade" }),
+    uploaderId: uuid("uploader_id").references(() => users.id, { onDelete: "set null" }),
+    documentType: text("document_type").$type<DocumentType>().default("other").notNull(),
+    fileName: text("file_name").notNull(),
+    mimeType: text("mime_type").notNull(),
+    sizeBytes: integer("size_bytes").notNull(),
+    contentBase64: text("content_base64").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index("listing_documents_listing_idx").on(table.listingId)]
+);
+
+export const listingStatusHistory = pgTable(
+  "listing_status_history",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    listingId: uuid("listing_id")
+      .notNull()
+      .references(() => landListings.id, { onDelete: "cascade" }),
+    fromStatus: text("from_status").notNull(),
+    toStatus: text("to_status").notNull(),
+    actorId: uuid("actor_id"),
+    actorRole: text("actor_role").notNull(),
+    note: text("note").notNull(),
+    evidenceRef: text("evidence_ref"),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index("listing_status_history_listing_idx").on(table.listingId)]
 );
 
 export const enquiries = pgTable(
@@ -232,6 +330,9 @@ export const enquiries = pgTable(
       .$type<"sent" | "seen" | "replied" | "closed">()
       .default("sent")
       .notNull(),
+    contactReleased: boolean("contact_released").default(false).notNull(),
+    seenAt: timestamp("seen_at", { withTimezone: true }),
+    repliedAt: timestamp("replied_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
@@ -256,6 +357,25 @@ export const listingReports = pgTable(
   (table) => [index("listing_reports_listing_idx").on(table.listingId)]
 );
 
+export const sourceRegister = pgTable("source_register", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  name: text("name").notNull().unique(),
+  owner: text("owner").notNull(),
+  url: text("url"),
+  whatCollected: text("what_collected").notNull(),
+  retrievedAt: text("retrieved_at").notNull(),
+  coverage: text("coverage").notNull(),
+  crs: text("crs").default("EPSG:4326").notNull(),
+  format: text("format").notNull(),
+  license: text("license").notNull(),
+  accuracyLimits: text("accuracy_limits").notNull(),
+  bulkAccessAllowed: boolean("bulk_access_allowed").default(false).notNull(),
+  usageInProduct: text("usage_in_product").notNull(),
+  refreshOwner: text("refresh_owner").notNull(),
+  staleAfterDays: integer("stale_after_days").default(90).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
 export const auditLogs = pgTable(
   "audit_logs",
   {
@@ -275,8 +395,13 @@ export const auditLogs = pgTable(
 );
 
 export type UserRecord = typeof users.$inferSelect;
+export type SellerProfileRecord = typeof sellerProfiles.$inferSelect;
 export type SessionRecord = typeof sessions.$inferSelect;
 export type BuyerRequirementRecord = typeof buyerRequirements.$inferSelect;
 export type LandListingRecord = typeof landListings.$inferSelect;
+export type ListingDocumentRecord = typeof listingDocuments.$inferSelect;
+export type ListingStatusHistoryRecord = typeof listingStatusHistory.$inferSelect;
 export type EnquiryRecord = typeof enquiries.$inferSelect;
+export type ListingReportRecord = typeof listingReports.$inferSelect;
+export type SourceRegisterRecord = typeof sourceRegister.$inferSelect;
 export type AuditLogRecord = typeof auditLogs.$inferSelect;
