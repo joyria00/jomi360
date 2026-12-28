@@ -11,72 +11,56 @@ import {
   ShieldCheck,
   SlidersHorizontal,
 } from "lucide-react";
-import { DHAKA_PILOT_AREAS } from "@/lib/dhaka-areas";
-import { DhakaMap } from "@/components/DhakaMap";
+import { HeroMapScene } from "@/components/HeroMapScene";
 import { JomiLogo } from "@/components/JomiLogo";
 import { useLanguage } from "@/components/LanguageProvider";
 
 export function LandingClient() {
   const { t } = useLanguage();
 
-  const heroMarkers = DHAKA_PILOT_AREAS.slice(0, 7).map((area, idx) => ({
-    id: area.id,
-    lat: area.lat,
-    lng: area.lng,
-    label: area.name.split(" ")[0],
-    sublabel: `${area.name} · ${area.zone}`,
-    active: idx === 0,
-  }));
-
   return (
     <div className="bg-[#f4f5ef] text-[#0b1714]">
-      {/* Full-Bleed Interactive Map Hero */}
-      <section className="relative min-h-[86vh] bg-[#0b1714] text-white overflow-hidden flex flex-col justify-between">
-        <div className="absolute inset-0 z-0">
-          <DhakaMap
-            markers={heroMarkers}
-            theme="dark"
-            heightClass="h-full min-h-[86vh]"
-            zoom={12}
-          />
-        </div>
+      {/* Animated Aerial Map Hero with Light Frosted Veil */}
+      <section className="relative min-h-[86vh] bg-[#edf3e9] text-[#0b1714] overflow-hidden flex flex-col justify-center">
+        <HeroMapScene />
 
-        {/* Contrast gradient scrim */}
-        <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-r from-[#0b1714]/92 via-[#0b1714]/60 to-[#0b1714]/20" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-28 bg-gradient-to-t from-[#0b1714]/85 to-transparent" />
+        {/* Light translucent sheet mask so the map stays lively while text pops crisply */}
+        <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-r from-[#f4f5ef]/95 via-[#f4f5ef]/78 to-[#f4f5ef]/30 backdrop-blur-[1.5px]" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-24 bg-gradient-to-b from-[#0b1714]/25 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-20 bg-gradient-to-t from-[#f4f5ef] to-transparent" />
 
-        {/* Main Hero Copy */}
-        <div className="pointer-events-none relative z-20 flex-1 flex items-center w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-10">
-          <div className="pointer-events-auto max-w-xl space-y-6">
-            <div className="animate-fade-up inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-[#d4f36a] text-xs font-semibold">
+        {/* Popping Hero Typography */}
+        <div className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-16">
+          <div className="max-w-xl space-y-6">
+            <div className="animate-fade-up inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0b1714] text-[#d4f36a] text-xs font-bold shadow-md">
               <MapPin className="h-3.5 w-3.5" />
               {t.hero.badge}
             </div>
 
-            <h1 className="animate-fade-up animate-delay-1 font-display text-4xl sm:text-6xl font-bold tracking-tight leading-[1.06]">
+            <h1 className="animate-fade-up animate-delay-1 font-display text-4xl sm:text-6xl font-bold tracking-tight leading-[1.06] text-[#0b1714]">
               {t.hero.titleStart}{" "}
-              <span className="text-[#d4f36a] animate-lime-glow">
+              <span className="inline-block px-2.5 py-0.5 rounded-2xl bg-[#d4f36a] text-[#0b1714] shadow-sm">
                 {t.hero.titleHighlight}
               </span>
             </h1>
 
-            <p className="animate-fade-up animate-delay-2 text-base sm:text-lg text-[#e8f1e9]/85 leading-relaxed max-w-md">
+            <p className="animate-fade-up animate-delay-2 text-base sm:text-lg text-[#263d35] font-medium leading-relaxed max-w-md">
               {t.hero.subtitle}
             </p>
 
             <div className="animate-fade-up animate-delay-3 pt-1 flex flex-wrap items-center gap-3">
               <Link
                 href="/marketplace"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#d4f36a] text-[#0b1714] text-sm font-bold hover:bg-[#c5e852] transition-colors shadow-lg"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#0b1714] text-[#d4f36a] text-sm font-bold hover:bg-[#142520] transition-all hover:scale-[1.02] shadow-lg"
               >
                 {t.hero.explorePlots}
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href="/advisor"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white/10 backdrop-blur-md border border-white/25 text-white text-sm font-semibold hover:border-[#d4f36a] transition-colors"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white/85 backdrop-blur-md border border-[#0b1714]/20 text-[#0b1714] text-sm font-bold hover:border-[#0b1714] hover:bg-white transition-all hover:scale-[1.02] shadow-sm"
               >
-                <Compass className="h-4 w-4 text-[#d4f36a]" />
+                <Compass className="h-4 w-4 text-[#70853f]" />
                 {t.hero.investorAdvisor}
               </Link>
             </div>

@@ -31,16 +31,63 @@ h3,
   font-family: var(--font-display), var(--font-bn), var(--font-sans), ui-sans-serif, sans-serif;
 }
 
-@keyframes jomiFadeUp {
+@keyframes jomiPopIn {
   0% {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translateY(20px) scale(0.92);
     filter: blur(4px);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-3px) scale(1.02);
+    filter: blur(0);
   }
   100% {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
     filter: blur(0);
+  }
+}
+
+@keyframes jomiBuildingRise {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scaleY(0.75);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scaleY(1);
+  }
+}
+
+@keyframes jomiPinFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes jomiPingSoft {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.45);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+
+@keyframes jomiPlotPulse {
+  0%,
+  100% {
+    fill-opacity: 0.16;
+  }
+  50% {
+    fill-opacity: 0.36;
   }
 }
 
@@ -55,7 +102,27 @@ h3,
 }
 
 .animate-fade-up {
-  animation: jomiFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: jomiPopIn 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-building-rise {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: jomiBuildingRise 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-pin-float {
+  animation: jomiPinFloat 3.6s ease-in-out infinite;
+}
+
+.animate-ping-soft {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: jomiPingSoft 2.8s ease-out infinite;
+}
+
+.animate-plot-pulse {
+  animation: jomiPlotPulse 4s ease-in-out infinite;
 }
 
 .animate-delay-1 {

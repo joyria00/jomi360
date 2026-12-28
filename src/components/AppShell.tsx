@@ -126,7 +126,7 @@ export function AppShell({
             isHome
               ? scrolled
                 ? "fixed top-0 inset-x-0 bg-[#0b1714]/88 backdrop-blur-2xl border-b border-[#d4f36a]/20 shadow-[0_10px_32px_rgba(11,23,20,0.38)]"
-                : "fixed top-0 inset-x-0 bg-gradient-to-b from-[#0b1714]/70 to-transparent"
+                : "fixed top-0 inset-x-0 bg-gradient-to-b from-[#f4f5ef]/75 to-transparent"
               : "sticky top-0 bg-[#0b1714]/95 backdrop-blur-xl border-b border-[#263d35]"
           }`}
         >
@@ -138,7 +138,7 @@ export function AppShell({
                 className="inline-flex items-center hover:opacity-90 transition-opacity"
                 aria-label="Jomi360 Home"
               >
-                <JomiLogo variant="dark" size="sm" />
+                <JomiLogo variant={isHome && !scrolled ? "light" : "dark"} size="sm" />
               </Link>
             </div>
 
