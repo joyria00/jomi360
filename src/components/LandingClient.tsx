@@ -12,7 +12,7 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import { HeroMapScene } from "@/components/HeroMapScene";
-import { JomiLogo } from "@/components/JomiLogo";
+import { Footer } from "@/components/Footer";
 import { useLanguage } from "@/components/LanguageProvider";
 
 export function LandingClient() {
@@ -197,36 +197,8 @@ export function LandingClient() {
         </div>
       </section>
 
-      {/* Contact Us & Trust CTA Band (#contact anchor) */}
-      <section
-        id="contact"
-        className="scroll-mt-24 bg-[#e8f1e9] border-t border-[#dde7d8] py-12"
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-2.5">
-            <JomiLogo variant="light" size="md" showTagline />
-            <p className="flex items-center gap-2 text-sm text-[#0b1714]/80 font-medium">
-              <ShieldCheck className="h-4 w-4 text-[#70853f] shrink-0" />
-              {t.contact.trustNote}
-            </p>
-            <p className="text-xs text-[#7a847f]">{t.contact.emailLabel}</p>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <Link
-              href="/login"
-              className="px-5 py-2.5 rounded-full border border-[#0b1714]/20 bg-white text-[#0b1714] text-xs font-bold hover:bg-[#f9faf7] transition-colors"
-            >
-              {t.contact.signIn}
-            </Link>
-            <Link
-              href="/register"
-              className="px-5 py-2.5 rounded-full bg-[#0b1714] text-[#d4f36a] text-xs font-bold hover:bg-[#142520] transition-colors"
-            >
-              {t.contact.createAccount}
-            </Link>
-          </div>
-        </div>
-      </section>
+      {/* Landing-Page-Only Rounded Dark Footer */}
+      <Footer />
     </div>
   );
 }
