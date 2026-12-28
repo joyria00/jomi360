@@ -58,6 +58,19 @@ const SCHEMA_STATEMENTS = [
   );`,
   `CREATE INDEX IF NOT EXISTS users_role_idx ON users (role);`,
   `CREATE INDEX IF NOT EXISTS users_status_idx ON users (account_status);`,
+  `CREATE TABLE IF NOT EXISTS seller_profiles (
+    user_id uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    authority_type text NOT NULL DEFAULT 'owner',
+    nid_reference text,
+    authority_notes text,
+    identity_status text NOT NULL DEFAULT 'Not submitted',
+    authority_status text NOT NULL DEFAULT 'Not reviewed',
+    reviewer_note text,
+    reviewed_at timestamptz,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz NOT NULL DEFAULT now()
+  );`,
+  `CREATE INDEX IF NOT EXISTS seller_profiles_auth_status_idx ON seller_profiles (authority_status);`,
   `CREATE TABLE IF NOT EXISTS sessions (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -141,6 +154,56 @@ const SCHEMA_STATEMENTS = [
   );`,
   `CREATE INDEX IF NOT EXISTS land_listings_pub_idx ON land_listings (published_status, availability_status);`,
   `CREATE INDEX IF NOT EXISTS land_listings_area_idx ON land_listings (area_name);`,
+  `ALTER TABLE land_listings ADD COLUMN IF NOT EXISTS khatian_ref text;`,
+  `ALTER TABLE land_listings ADD COLUMN IF NOT EXISTS dag_ref text;`,
+  `ALTER TABLE land_listings ADD COLUMN IF NOT EXISTS field_provenance jsonb NOT NULL DEFAULT '{}'::jsonb;`,
+  `ALTER TABLE land_listings ADD COLUMN IF NOT EXISTS duplicate_flag boolean NOT NULL DEFAULT false;`,
+  `ALTER TABLE land_listings ADD COLUMN IF NOT EXISTS escalated boolean NOT NULL DEFAULT false;`,
+  `ALTER TABLE land_listings ADD COLUMN IF NOT EXISTS escalation_reason text;`,
+  `ALTER TABLE land_listings ADD COLUMN IF NOT EXISTS last_confirmed_at timestamptz NOT NULL DEFAULT now();`,
+  `ALTER TABLE land_listings ADD COLUMN IF NOT EXISTS expires_at timestamptz;`,
+  `CREATE TABLE IF NOT EXISTS listing_documents (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    listing_id uuid NOT NULL REFERENCES land_listings(id) ON DELETE CASCADE,
+    uploader_id uuid REFERENCES users(id) ON DELETE SET NULL,
+    document_type text NOT NULL DEFAULT 'other',
+    file_name text NOT NULL,
+    mime_type text NOT NULL,
+    size_bytes integer NOT NULL,
+    content_base64 text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now()
+  );`,
+  `CREATE INDEX IF NOT EXISTS listing_documents_listing_idx ON listing_documents (listing_id);`,
+  `CREATE TABLE IF NOT EXISTS listing_status_history (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    listing_id uuid NOT NULL REFERENCES land_listings(id) ON DELETE CASCADE,
+    from_status text NOT NULL,
+    to_status text NOT NULL,
+    actor_id uuid,
+    actor_role text NOT NULL,
+    note text NOT NULL,
+    evidence_ref text,
+    created_at timestamptz NOT NULL DEFAULT now()
+  );`,
+  `CREATE INDEX IF NOT EXISTS listing_status_history_listing_idx ON listing_status_history (listing_id);`,
+  `CREATE TABLE IF NOT EXISTS source_register (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    name text NOT NULL UNIQUE,
+    owner text NOT NULL,
+    url text,
+    what_collected text NOT NULL,
+    retrieved_at text NOT NULL,
+    coverage text NOT NULL,
+    crs text NOT NULL DEFAULT 'EPSG:4326',
+    format text NOT NULL,
+    license text NOT NULL,
+    accuracy_limits text NOT NULL,
+    bulk_access_allowed boolean NOT NULL DEFAULT false,
+    usage_in_product text NOT NULL,
+    refresh_owner text NOT NULL,
+    stale_after_days integer NOT NULL DEFAULT 90,
+    created_at timestamptz NOT NULL DEFAULT now()
+  );`,
   `CREATE TABLE IF NOT EXISTS enquiries (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     listing_id uuid NOT NULL REFERENCES land_listings(id) ON DELETE CASCADE,
@@ -152,6 +215,9 @@ const SCHEMA_STATEMENTS = [
     updated_at timestamptz NOT NULL DEFAULT now()
   );`,
   `CREATE INDEX IF NOT EXISTS enquiries_listing_idx ON enquiries (listing_id);`,
+  `ALTER TABLE enquiries ADD COLUMN IF NOT EXISTS contact_released boolean NOT NULL DEFAULT false;`,
+  `ALTER TABLE enquiries ADD COLUMN IF NOT EXISTS seen_at timestamptz;`,
+  `ALTER TABLE enquiries ADD COLUMN IF NOT EXISTS replied_at timestamptz;`,
   `CREATE TABLE IF NOT EXISTS listing_reports (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     listing_id uuid NOT NULL REFERENCES land_listings(id) ON DELETE CASCADE,
@@ -411,6 +477,61 @@ export async function ensureSchema(): Promise<void> {
         .from(schema.landListings);
       if (existingCount === 0) {
         await db.insert(schema.landListings).values(PILOT_SEED_LISTINGS);
+      }
+      const [{ value: srcCount }] = await db
+        .select({ value: count() })
+        .from(schema.sourceRegister);
+      if (srcCount === 0) {
+        await db.insert(schema.sourceRegister).values([
+          {
+            name: "OpenStreetMap Roads & POIs",
+            owner: "OpenStreetMap Contributors",
+            url: "https://www.openstreetmap.org",
+            whatCollected: "Major roads, MRT stations, hospitals, universities, parks",
+            retrievedAt: "2026-11-15",
+            coverage: "Dhaka Pilot Zone",
+            crs: "EPSG:4326",
+            format: "GeoJSON / Overpass",
+            license: "ODbL 1.0 (attribution required)",
+            accuracyLimits: "Crowd-sourced; straight-line distance is not travel time",
+            bulkAccessAllowed: true,
+            usageInProduct: "Nearby facilities (MAP-02) & accessibility context",
+            refreshOwner: "Saika",
+            staleAfterDays: 90,
+          },
+          {
+            name: "RAJUK Detailed Area Plan (DAP)",
+            owner: "Capital Development Authority (RAJUK)",
+            url: "https://www.rajuk.gov.bd",
+            whatCollected: "Zoning & land-use reference boundaries",
+            retrievedAt: "2026-11-01",
+            coverage: "Selected Dhaka pilot sectors",
+            crs: "EPSG:4326",
+            format: "PDF / GIS reference",
+            license: "Official public reference; verify reuse terms",
+            accuracyLimits: "Plan-level zoning, not parcel-level title boundaries",
+            bulkAccessAllowed: false,
+            usageInProduct: "Planning & development suitability context",
+            refreshOwner: "Saika",
+            staleAfterDays: 180,
+          },
+          {
+            name: "Seller-Submitted Pilot Listings",
+            owner: "Jomi360 Pilot Contributors",
+            url: null,
+            whatCollected: "Asking prices, plot sizes, land types, seller pins",
+            retrievedAt: "2026-12-14",
+            coverage: "Dhaka Pilot Zone",
+            crs: "EPSG:4326",
+            format: "Structured PostgreSQL rows",
+            license: "User-submitted with platform consent",
+            accuracyLimits: "Asking prices only; never labelled market value",
+            bulkAccessAllowed: false,
+            usageInProduct: "Marketplace inventory & affordability samples",
+            refreshOwner: "Joyria",
+            staleAfterDays: 60,
+          },
+        ]).onConflictDoNothing();
       }
     })().catch((err) => {
       _schemaPromise = null;

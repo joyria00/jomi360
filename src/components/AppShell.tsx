@@ -7,6 +7,7 @@ import {
   Compass,
   FilePlus2,
   Globe,
+  Inbox,
   LogOut,
   MapPinned,
   Menu,
@@ -29,6 +30,7 @@ const APP_ROUTES = [
   "/marketplace",
   "/listings",
   "/requirements",
+  "/enquiries",
   "/advisor",
   "/seller",
   "/admin",
@@ -94,6 +96,12 @@ export function AppShell({
       label: "Seller Portal",
       icon: FilePlus2,
       visible: user?.role === "seller" || user?.role === "admin_reviewer",
+    },
+    {
+      href: "/enquiries",
+      label: "Enquiries Inbox",
+      icon: Inbox,
+      visible: Boolean(user),
     },
     {
       href: "/admin",
