@@ -12,12 +12,16 @@ import {
   SlidersHorizontal,
   Sparkles,
 } from "lucide-react";
-import type { BuyerRequirementRecord, LandListingRecord } from "@/db/schema";
+import type {
+  BuyerRequirementRecord,
+  LandListingRecord,
+  PlotSizeUnit,
+} from "@/db/schema";
 import { DHAKA_PILOT_AREAS, LAND_TYPE_LABELS } from "@/lib/dhaka-areas";
 import { EXTRA_DHAKA_REGIONS } from "@/db/dhaka-bulk-seed";
 import { matchListingsToRequirement } from "@/lib/engines";
 import { findNearbyPois } from "@/lib/spatial";
-import { formatBdt, fromSqft, UNIT_LABELS } from "@/lib/units";
+import { formatBdt, fromSqft, toSqft, UNIT_LABELS } from "@/lib/units";
 import { DhakaMap } from "@/components/DhakaMap";
 
 type SortOption = "newest" | "price_asc" | "price_desc" | "size_desc" | "match_desc";
@@ -33,7 +37,15 @@ export function MarketplaceClient({
 }) {
   const [selectedArea, setSelectedArea] = useState<string>("all");
   const [landType, setLandType] = useState<string>("all");
+  const [keyword, setKeyword] = useState<string>("");
+  const [minBudgetBdt, setMinBudgetBdt] = useState<string>("");
   const [maxBudgetBdt, setMaxBudgetBdt] = useState<string>("");
+  const [minSize, setMinSize] = useState<string>("");
+  const [maxSize, setMaxSize] = useState<string>("");
+  const [sizeUnit, setSizeUnit] = useState<PlotSizeUnit>("katha");
+  const [minRoadWidthFt, setMinRoadWidthFt] = useState<string>("");
+  const [maxTransitKm, setMaxTransitKm] = useState<string>("");
+  const [roadAccessOnly, setRoadAccessOnly] = useState<boolean>(false);
   const [sortBy, setSortBy] = useState<SortOption>(
     activeRequirement ? "match_desc" : "newest"
   );
@@ -56,23 +68,63 @@ export function MarketplaceClient({
     if (useActiveReq && activeRequirement) {
       base = matchListingsToRequirement(initialListings, activeRequirement);
     } else {
+      const qLower = keyword.trim().toLowerCase();
+      const minB = Number(minBudgetBdt);
+      const maxB = Number(maxBudgetBdt);
+      const minS = Number(minSize);
+      const maxS = Number(maxSize);
+      const minSqft = minS > 0 ? toSqft(minS, sizeUnit) : 0;
+      const maxSqft = maxS > 0 ? toSqft(maxS, sizeUnit) : 0;
+      const minRoad = Number(minRoadWidthFt);
+      const maxTransit = Number(maxTransitKm);
+
       const filtered = initialListings.filter((l) => {
         if (selectedArea !== "all" && l.areaName !== selectedArea) return false;
         if (landType !== "all" && l.landType !== landType) return false;
-        const maxB = Number(maxBudgetBdt);
+        if (qLower) {
+          const haystack = `${l.title} ${l.areaName} ${l.mouza} ${l.description ?? ""}`.toLowerCase();
+          if (!haystack.includes(qLower)) return false;
+        }
+        if (minB > 0 && l.askingPriceBdt < minB) return false;
         if (maxB > 0 && l.askingPriceBdt > maxB) return false;
+        if (minSqft > 0 && l.normalizedSizeSqft < minSqft) return false;
+        if (maxSqft > 0 && l.normalizedSizeSqft > maxSqft) return false;
+        if (roadAccessOnly && (l.roadWidthFt ?? 0) <= 0) return false;
+        if (minRoad > 0 && (l.roadWidthFt ?? 0) < minRoad) return false;
+        if (
+          maxTransit > 0 &&
+          (l.distanceToTransitKm == null || l.distanceToTransitKm > maxTransit)
+        ) {
+          return false;
+        }
         return true;
       });
 
-      base = filtered.map((listing) => ({
-        listing,
-        score: listing.coordinateConfidence === "Reviewed" ? 90 : 75,
-        reasons: [
+      base = filtered.map((listing) => {
+        let score = listing.coordinateConfidence === "Reviewed" ? 84 : 74;
+        const reasons: string[] = [
           `${listing.areaName} · ${LAND_TYPE_LABELS[listing.landType] ?? listing.landType}`,
-          `Coordinate confidence: ${listing.coordinateConfidence}`,
-        ],
-        toleranceApplied: false,
-      }));
+        ];
+        if (maxB > 0 && listing.askingPriceBdt <= maxB) {
+          score += 6;
+          reasons.push("Within max budget");
+        }
+        if (listing.roadWidthFt && listing.roadWidthFt >= 30) {
+          score += 5;
+          reasons.push(`${listing.roadWidthFt} ft front road`);
+        }
+        if (listing.distanceToTransitKm != null && listing.distanceToTransitKm <= 1.2) {
+          score += 5;
+          reasons.push(`${listing.distanceToTransitKm} km to transit`);
+        }
+        reasons.push(`Coordinate confidence: ${listing.coordinateConfidence}`);
+        return {
+          listing,
+          score: Math.min(100, score),
+          reasons,
+          toleranceApplied: false,
+        };
+      });
     }
 
     const sorted = [...base].sort((a, b) => {
@@ -90,7 +142,15 @@ export function MarketplaceClient({
     activeRequirement,
     selectedArea,
     landType,
+    keyword,
+    minBudgetBdt,
     maxBudgetBdt,
+    minSize,
+    maxSize,
+    sizeUnit,
+    minRoadWidthFt,
+    maxTransitKm,
+    roadAccessOnly,
     sortBy,
   ]);
 
@@ -265,6 +325,23 @@ export function MarketplaceClient({
               </div>
               <div>
                 <label className="block text-[11px] font-semibold text-[#7a847f] mb-1">
+                  Min Asking Budget (BDT)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  step={500000}
+                  value={minBudgetBdt}
+                  onChange={(e) => {
+                    setMinBudgetBdt(e.target.value);
+                    setPage(1);
+                  }}
+                  placeholder="e.g. 10000000"
+                  className="w-full rounded-lg border border-[#d0d4ce] px-3 py-2 text-xs bg-[#f9faf7]"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold text-[#7a847f] mb-1">
                   Max Asking Budget (BDT)
                 </label>
                 <input
@@ -276,9 +353,62 @@ export function MarketplaceClient({
                     setMaxBudgetBdt(e.target.value);
                     setPage(1);
                   }}
-                  placeholder="e.g. 20000000"
+                  placeholder="e.g. 50000000"
                   className="w-full rounded-lg border border-[#d0d4ce] px-3 py-2 text-xs bg-[#f9faf7]"
                 />
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold text-[#7a847f] mb-1">
+                  Min Plot Size
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  step={0.5}
+                  value={minSize}
+                  onChange={(e) => {
+                    setMinSize(e.target.value);
+                    setPage(1);
+                  }}
+                  placeholder="e.g. 3"
+                  className="w-full rounded-lg border border-[#d0d4ce] px-3 py-2 text-xs bg-[#f9faf7]"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold text-[#7a847f] mb-1">
+                  Max Plot Size
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  step={0.5}
+                  value={maxSize}
+                  onChange={(e) => {
+                    setMaxSize(e.target.value);
+                    setPage(1);
+                  }}
+                  placeholder="e.g. 10"
+                  className="w-full rounded-lg border border-[#d0d4ce] px-3 py-2 text-xs bg-[#f9faf7]"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold text-[#7a847f] mb-1">
+                  Size Unit
+                </label>
+                <select
+                  value={sizeUnit}
+                  onChange={(e) => {
+                    setSizeUnit(e.target.value as PlotSizeUnit);
+                    setPage(1);
+                  }}
+                  className="w-full rounded-lg border border-[#d0d4ce] px-3 py-2 text-xs bg-[#f9faf7]"
+                >
+                  {Object.entries(UNIT_LABELS).map(([k, label]) => (
+                    <option key={k} value={k}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
               </div>
             </>
           ) : (
@@ -316,6 +446,94 @@ export function MarketplaceClient({
             </select>
           </div>
         </div>
+
+        {!useActiveReq ? (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 pt-2 border-t border-[#dde7d8] items-end">
+            <div>
+              <label className="block text-[11px] font-semibold text-[#7a847f] mb-1">
+                Block / Mouza / Keyword
+              </label>
+              <input
+                type="text"
+                value={keyword}
+                onChange={(e) => {
+                  setKeyword(e.target.value);
+                  setPage(1);
+                }}
+                placeholder="e.g. Sector 15, DOHS, Lake..."
+                className="w-full rounded-lg border border-[#d0d4ce] px-3 py-2 text-xs bg-[#f9faf7]"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-[#7a847f] mb-1">
+                Min Road Width (ft)
+              </label>
+              <input
+                type="number"
+                min={0}
+                step={5}
+                value={minRoadWidthFt}
+                onChange={(e) => {
+                  setMinRoadWidthFt(e.target.value);
+                  setPage(1);
+                }}
+                placeholder="e.g. 25"
+                className="w-full rounded-lg border border-[#d0d4ce] px-3 py-2 text-xs bg-[#f9faf7]"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-[#7a847f] mb-1">
+                Max Transit Distance (km)
+              </label>
+              <input
+                type="number"
+                min={0}
+                step={0.5}
+                value={maxTransitKm}
+                onChange={(e) => {
+                  setMaxTransitKm(e.target.value);
+                  setPage(1);
+                }}
+                placeholder="e.g. 1.5"
+                className="w-full rounded-lg border border-[#d0d4ce] px-3 py-2 text-xs bg-[#f9faf7]"
+              />
+            </div>
+            <div className="flex items-center justify-between gap-2 pb-1">
+              <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#0b1714] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={roadAccessOnly}
+                  onChange={(e) => {
+                    setRoadAccessOnly(e.target.checked);
+                    setPage(1);
+                  }}
+                  className="rounded border-[#d0d4ce]"
+                />
+                Road Access Only
+              </label>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedArea("all");
+                  setLandType("all");
+                  setKeyword("");
+                  setMinBudgetBdt("");
+                  setMaxBudgetBdt("");
+                  setMinSize("");
+                  setMaxSize("");
+                  setSizeUnit("katha");
+                  setMinRoadWidthFt("");
+                  setMaxTransitKm("");
+                  setRoadAccessOnly(false);
+                  setPage(1);
+                }}
+                className="text-xs font-bold text-[#70853f] hover:text-[#0b1714] underline cursor-pointer"
+              >
+                Reset
+              </button>
+            </div>
+          </div>
+        ) : null}
       </div>
 
       {results.length === 0 ? (
