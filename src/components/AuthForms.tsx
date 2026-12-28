@@ -14,8 +14,45 @@ export function RegisterForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [role, setRole] = useState<"buyer_investor" | "seller">("buyer_investor");
   const [activeMode, setActiveMode] = useState<"buyer" | "investor">("buyer");
+  const [nidNumber, setNidNumber] = useState("");
+  const [nidFile, setNidFile] = useState<{
+    name: string;
+    mime: "application/pdf" | "image/jpeg" | "image/png";
+    base64: string;
+  } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  async function handleNidFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) {
+      setNidFile(null);
+      return;
+    }
+    const allowed = ["application/pdf", "image/jpeg", "image/png"];
+    if (!allowed.includes(file.type)) {
+      setError("NID document must be a PDF, JPG, or PNG file.");
+      e.target.value = "";
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      setError("NID document must be 10 MB or smaller.");
+      e.target.value = "";
+      return;
+    }
+    setError(null);
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = typeof reader.result === "string" ? reader.result : "";
+      const base64 = result.includes(",") ? result.split(",")[1] : result;
+      setNidFile({
+        name: file.name,
+        mime: file.type as "application/pdf" | "image/jpeg" | "image/png",
+        base64,
+      });
+    };
+    reader.readAsDataURL(file);
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -33,6 +70,10 @@ export function RegisterForm() {
           password,
           role,
           activeMode,
+          nidNumber: nidNumber.trim() || undefined,
+          nidDocumentName: nidFile?.name,
+          nidDocumentMime: nidFile?.mime,
+          nidDocumentBase64: nidFile?.base64,
         }),
       });
       const data = await res.json();
@@ -181,6 +222,54 @@ export function RegisterForm() {
           </select>
         </div>
       ) : null}
+
+      <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-4 space-y-3">
+        <div>
+          <span className="block text-sm font-semibold text-slate-900">
+            NID Verification <span className="text-slate-500 font-normal">(Buyer, Seller &amp; Investor)</span>
+          </span>
+          <p className="text-xs text-slate-600 mt-0.5">
+            Upload your National ID (NID) as part of authentication. An admin will verify this document before granting full system access.
+          </p>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div>
+            <label htmlFor="reg-nid-number" className="block text-xs font-medium text-slate-700 mb-1">
+              NID Number
+            </label>
+            <input
+              id="reg-nid-number"
+              type="text"
+              required
+              minLength={10}
+              maxLength={30}
+              value={nidNumber}
+              onChange={(e) => setNidNumber(e.target.value)}
+              placeholder="10, 13, or 17 digit NID"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"
+            />
+          </div>
+          <div>
+            <label htmlFor="reg-nid-file" className="block text-xs font-medium text-slate-700 mb-1">
+              NID Document (PDF, JPG, PNG · max 10 MB)
+            </label>
+            <input
+              id="reg-nid-file"
+              type="file"
+              required
+              accept="application/pdf,image/jpeg,image/png"
+              onChange={handleNidFileChange}
+              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-700 file:mr-2 file:rounded-md file:border-0 file:bg-[#0b1714] file:px-2.5 file:py-1 file:text-xs file:font-semibold file:text-[#d4f36a] cursor-pointer"
+            />
+            {nidFile ? (
+              <p className="text-[11px] text-emerald-700 mt-1 truncate">
+                Selected: {nidFile.name}
+              </p>
+            ) : null}
+          </div>
+        </div>
+      </div>
 
       <button
         type="submit"

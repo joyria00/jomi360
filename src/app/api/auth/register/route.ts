@@ -50,6 +50,11 @@ export async function POST(req: NextRequest) {
 
     const passwordHash = await hashPassword(parsed.password);
     const activeMode = parsed.role === "buyer_investor" ? parsed.activeMode : "buyer";
+    const hasNidSubmission = Boolean(parsed.nidNumber && parsed.nidDocumentBase64);
+
+    if (parsed.nidDocumentBase64 && parsed.nidDocumentBase64.length > 14_000_000) {
+      return jsonError("NID document must be 10 MB or smaller.", 400);
+    }
 
     const [created] = await db
       .insert(users)
@@ -60,7 +65,7 @@ export async function POST(req: NextRequest) {
         passwordHash,
         role: parsed.role,
         activeMode,
-        accountStatus: "active",
+        accountStatus: hasNidSubmission ? "pending_review" : "active",
       })
       .returning();
 
@@ -73,14 +78,16 @@ export async function POST(req: NextRequest) {
     await recordAuditLog({
       actorId: created.id,
       actorRole: created.role,
-      action: "user.registered",
+      action: hasNidSubmission ? "user.registered_pending_nid" : "user.registered",
       entityType: "user",
       entityId: created.id,
-      changeSummary: `Registered ${created.role} account (${created.email ?? created.phone})`,
+      changeSummary: hasNidSubmission
+        ? `Registered ${created.role} (${created.email ?? created.phone}) with NID document "${parsed.nidDocumentName ?? "nid"}" pending admin verification`
+        : `Registered ${created.role} account (${created.email ?? created.phone})`,
     });
 
     return NextResponse.json(
-      { user: sanitizeUser(created) },
+      { user: sanitizeUser(created), verificationPending: hasNidSubmission },
       { status: 201 }
     );
   } catch (err) {
