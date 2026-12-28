@@ -76,6 +76,16 @@ export const registerSchema = z
     // Self-registration only permits buyer_investor or seller; admin_reviewer cannot be self-assigned (AUTH-03 / NFR-04).
     role: z.enum(["buyer_investor", "seller"]).default("buyer_investor"),
     activeMode: z.enum(ACTIVE_MODES).default("buyer"),
+    nidNumber: z
+      .string()
+      .trim()
+      .max(30, "NID number is too long.")
+      .optional(),
+    nidDocumentName: z.string().trim().max(180).optional(),
+    nidDocumentMime: z
+      .enum(["application/pdf", "image/jpeg", "image/png"])
+      .optional(),
+    nidDocumentBase64: z.string().optional(),
   })
   .refine((data) => Boolean(data.email || data.phone), {
     message: "Provide at least an email address or a phone number.",
