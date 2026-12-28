@@ -1,8 +1,21 @@
 import type { Metadata } from "next";
+import { Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { getCurrentAuth } from "@/lib/auth";
 import { AppShell } from "@/components/AppShell";
 import { Footer } from "@/components/Footer";
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-display",
+  display: "swap",
+});
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +38,7 @@ export default async function RootLayout({
   }
 
   return (
-    <html lang="en">
+    <html lang="en" className={`${plusJakarta.variable} ${spaceGrotesk.variable}`}>
       <body className="min-h-screen flex flex-col bg-[#f4f5ef] text-[#0b1714] antialiased">
         <AppShell user={auth?.user ?? null}>
           {children}

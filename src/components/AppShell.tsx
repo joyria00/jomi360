@@ -100,63 +100,58 @@ export function AppShell({
   if (!isAppWorkspace) {
     return (
       <div className="min-h-screen flex flex-col bg-[#f4f5ef] text-[#0b1714]">
-        <header className="sticky top-0 z-40 bg-[#0b1714] text-white border-b border-[#263d35]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <header className="fixed top-3 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1.5rem)] max-w-6xl rounded-2xl bg-[#0b1714]/65 backdrop-blur-xl text-white border border-white/15 shadow-[0_8px_32px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.16)]">
+          <div className="px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
             <div className="flex items-center gap-6">
-              <Link href="/" className="flex items-center gap-2.5 font-bold text-lg tracking-tight">
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#d4f36a] text-[#0b1714] text-sm font-extrabold">
-                  J3
-                </span>
-                <span>Jomi360</span>
-                <span className="hidden sm:inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#142520] text-[#d4f36a] border border-[#263d35]">
-                  Dhaka Pilot
-                </span>
+              <Link
+                href="/"
+                className="font-display font-bold text-lg tracking-tight text-white hover:text-[#d4f36a] transition-colors"
+              >
+                Jomi360
               </Link>
               <nav className="hidden md:flex items-center gap-1" aria-label="Public navigation">
                 <Link
                   href="/marketplace"
-                  className="px-3 py-1.5 rounded-lg text-sm font-medium text-[#e8f1e9] hover:bg-[#142520] hover:text-[#d4f36a] transition-colors"
+                  className="px-3 py-1.5 rounded-xl text-xs font-semibold text-white/85 hover:bg-white/10 hover:text-[#d4f36a] transition-colors"
                 >
                   Marketplace
                 </Link>
                 <Link
                   href="/advisor"
-                  className="px-3 py-1.5 rounded-lg text-sm font-medium text-[#e8f1e9] hover:bg-[#142520] hover:text-[#d4f36a] transition-colors"
+                  className="px-3 py-1.5 rounded-xl text-xs font-semibold text-white/85 hover:bg-white/10 hover:text-[#d4f36a] transition-colors"
                 >
-                  Investment Advisor
+                  Advisor
                 </Link>
                 <Link
                   href="/requirements"
-                  className="px-3 py-1.5 rounded-lg text-sm font-medium text-[#e8f1e9] hover:bg-[#142520] hover:text-[#d4f36a] transition-colors"
+                  className="px-3 py-1.5 rounded-xl text-xs font-semibold text-white/85 hover:bg-white/10 hover:text-[#d4f36a] transition-colors"
                 >
                   Requirements
                 </Link>
               </nav>
             </div>
 
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2">
               {user ? (
-                <>
-                  <Link
-                    href={user.role === "seller" ? "/seller" : "/marketplace"}
-                    className="px-4 py-2 rounded-lg text-sm font-bold bg-[#d4f36a] text-[#0b1714] hover:bg-[#c5e852] transition-colors"
-                  >
-                    Open Workspace
-                  </Link>
-                </>
+                <Link
+                  href={user.role === "seller" ? "/seller" : "/marketplace"}
+                  className="px-4 py-1.5 rounded-xl text-xs font-bold bg-[#d4f36a] text-[#0b1714] hover:bg-[#c5e852] transition-colors"
+                >
+                  Open Workspace
+                </Link>
               ) : (
                 <>
                   <Link
                     href="/login"
-                    className="px-3 py-2 rounded-lg text-sm font-medium text-[#e8f1e9] hover:bg-[#142520]"
+                    className="px-3 py-1.5 rounded-xl text-xs font-semibold text-white/90 hover:bg-white/10 transition-colors"
                   >
                     Sign in
                   </Link>
                   <Link
                     href="/register"
-                    className="px-4 py-2 rounded-lg text-sm font-bold bg-[#d4f36a] text-[#0b1714] hover:bg-[#c5e852] transition-colors"
+                    className="px-4 py-1.5 rounded-xl text-xs font-bold bg-[#d4f36a] text-[#0b1714] hover:bg-[#c5e852] transition-colors"
                   >
-                    Create account
+                    Get Started
                   </Link>
                 </>
               )}
