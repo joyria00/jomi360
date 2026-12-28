@@ -4,6 +4,7 @@ import { z } from "zod";
 import { getDb } from "@/db";
 import { enquiries, landListings, users } from "@/db/schema";
 import { filterPublicContact } from "@/lib/auth";
+import { getFallbackSellerName } from "@/lib/seller-display";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { recordAuditLog } from "@/lib/audit";
 import { handleApiError, jsonError, requireDbAndAuth, requireRoles } from "@/lib/api-helpers";
@@ -110,7 +111,11 @@ export async function GET(req: NextRequest) {
                 seller,
                 { hasAnyEnquiry: true, hasApprovedEnquiry: r.contactReleased }
               )
-            : null,
+            : {
+                name: getFallbackSellerName(r.listingId),
+                email: null,
+                phone: null,
+              },
         };
       }),
     });

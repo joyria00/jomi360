@@ -13,11 +13,9 @@ import {
   Flag,
   MapPin,
   Send,
-  Sparkles,
   UserCheck,
 } from "lucide-react";
 import type { EnquiryRecord, LandListingRecord } from "@/db/schema";
-import type { DocHealthReport } from "@/lib/doc-health";
 import { LAND_TYPE_LABELS } from "@/lib/dhaka-areas";
 import type { NearbyPoiResult } from "@/lib/spatial";
 import { formatBdt, fromSqft, UNIT_LABELS } from "@/lib/units";
@@ -43,7 +41,6 @@ interface SellerInfo {
   contactVisibility: string;
   email: string | null;
   phone: string | null;
-  isPilotReference: boolean;
 }
 
 interface DocMeta {
@@ -58,7 +55,6 @@ export function ListingDetailClient({
   listing,
   sellerInfo,
   documents,
-  initialDocHealth,
   nearbyPois,
   initialEnquiries,
   isSignedIn,
@@ -66,7 +62,6 @@ export function ListingDetailClient({
   listing: LandListingRecord;
   sellerInfo: SellerInfo;
   documents: DocMeta[];
-  initialDocHealth: DocHealthReport;
   nearbyPois: NearbyPoiResult[];
   initialEnquiries: EnquiryRecord[];
   isSignedIn: boolean;
@@ -76,9 +71,6 @@ export function ListingDetailClient({
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
   const [enquiryErr, setEnquiryErr] = useState<string | null>(null);
-
-  const [docHealth, setDocHealth] = useState<DocHealthReport>(initialDocHealth);
-  const [runningAiCheck, setRunningAiCheck] = useState(false);
 
   const [reportOpen, setReportOpen] = useState(false);
   const [reportReason, setReportReason] = useState("");
@@ -91,21 +83,6 @@ export function ListingDetailClient({
 
   const kathaCount = Math.max(0.1, listing.normalizedSizeSqft / 720);
   const pricePerKathaBdt = Math.round(listing.askingPriceBdt / kathaCount);
-
-  async function handleRunAiHealthCheck() {
-    setRunningAiCheck(true);
-    try {
-      const res = await fetch(`/api/listings/${listing.id}/doc-health`, {
-        method: "POST",
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (data.health) setDocHealth(data.health);
-      }
-    } finally {
-      setRunningAiCheck(false);
-    }
-  }
 
   async function handleSendEnquiry(e: React.FormEvent) {
     e.preventDefault();
@@ -456,8 +433,11 @@ export function ListingDetailClient({
 
               {enquiries.length > 0 ? (
                 <div className="pt-2 space-y-1.5">
-                  <div className="text-[11px] font-bold text-[#d4f36a]">
-                    Your Messages to This Seller
+                  <div className="flex items-center justify-between text-[11px] font-bold text-[#d4f36a]">
+                    <span>Your Messages to This Seller</span>
+                    <Link href="/enquiries" className="underline hover:text-white">
+                      Open Enquiries Inbox →
+                    </Link>
                   </div>
                   {enquiries.map((enq) => (
                     <div
@@ -476,33 +456,22 @@ export function ListingDetailClient({
             </div>
           </div>
 
-          {/* AI Document Health Checkup Assistant */}
-          <div className="rounded-2xl bg-white border border-[#d0d4ce] p-5 space-y-3">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <h2 className="text-sm font-bold text-[#0b1714] flex items-center gap-1.5">
-                  <Bot className="h-4 w-4 text-[#70853f]" />
-                  AI Paper Health Checkup
-                </h2>
-                <p className="text-[11px] text-[#7a847f] mt-0.5">
-                  Checks submitted land papers &amp; plot records for completeness.
-                </p>
-              </div>
-              <span
-                className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
-                  docHealth.overallStatus === "Healthy"
-                    ? "bg-[#e8f1e9] text-[#0b1714]"
-                    : docHealth.overallStatus === "Needs Attention"
-                      ? "bg-amber-100 text-amber-900"
-                      : "bg-rose-100 text-rose-800"
-                }`}
-              >
-                {docHealth.overallStatus} · {docHealth.score}/100
+          {/* AI Paper Checkup Placeholder */}
+          <div className="rounded-2xl bg-white border border-[#d0d4ce] p-4 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-sm font-bold text-[#0b1714] flex items-center gap-1.5">
+                <Bot className="h-4 w-4 text-[#70853f]" />
+                AI Paper Checkup
+              </h2>
+              <span className="px-2.5 py-0.5 rounded-full bg-[#e8f1e9] text-[#0b1714] text-[10px] font-bold uppercase tracking-wider">
+                Coming Soon
               </span>
             </div>
-
+            <p className="text-xs text-[#7a847f] leading-relaxed">
+              Need an AI assistant to help verify the seller&apos;s land papers (Dalil, Khatian, Mutation, Khajna)? This AI document checkup tool is reserved here and will be enabled soon.
+            </p>
             {documents.length > 0 ? (
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-1.5 pt-1">
                 {documents.map((doc) => (
                   <span
                     key={doc.id}
@@ -514,49 +483,6 @@ export function ListingDetailClient({
                 ))}
               </div>
             ) : null}
-
-            <p className="text-xs text-[#0b1714] bg-[#f9faf7] border border-[#dde7d8] rounded-xl p-3 leading-relaxed">
-              {docHealth.summary}
-            </p>
-
-            <div className="space-y-1.5">
-              {docHealth.checks.map((item) => (
-                <div
-                  key={item.label}
-                  className="flex items-start justify-between gap-2 text-xs py-1 border-b border-[#f0f2ed] last:border-0"
-                >
-                  <div>
-                    <div className="font-semibold text-[#0b1714]">{item.label}</div>
-                    <div className="text-[11px] text-[#7a847f]">{item.detail}</div>
-                  </div>
-                  <span
-                    className={`shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
-                      item.status === "pass"
-                        ? "bg-[#e8f1e9] text-[#0b1714]"
-                        : item.status === "warn"
-                          ? "bg-amber-100 text-amber-900"
-                          : "bg-rose-100 text-rose-800"
-                    }`}
-                  >
-                    {item.status}
-                  </span>
-                </div>
-              ))}
-            </div>
-
-            <button
-              type="button"
-              onClick={() => void handleRunAiHealthCheck()}
-              disabled={runningAiCheck}
-              className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#e8f1e9] border border-[#70853f]/40 px-3 py-2 text-xs font-bold text-[#0b1714] hover:bg-[#dde7d8] cursor-pointer"
-            >
-              <Sparkles className="h-3.5 w-3.5 text-[#70853f]" />
-              {runningAiCheck ? "Checking Papers..." : "Re-run AI Paper Health Checkup"}
-            </button>
-
-            <p className="text-[10px] text-[#7a847f] leading-relaxed">
-              {docHealth.disclaimer}
-            </p>
           </div>
 
           {/* 8-Point Due Diligence Checklist (EXP-05) */}

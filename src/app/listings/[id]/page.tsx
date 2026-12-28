@@ -10,8 +10,8 @@ import {
   users,
 } from "@/db/schema";
 import { filterPublicContact, getCurrentAuth } from "@/lib/auth";
-import { evaluateDocumentHealth } from "@/lib/doc-health";
 import { findNearbyPois } from "@/lib/spatial";
+import { getFallbackSellerName } from "@/lib/seller-display";
 import { ListingDetailClient } from "@/components/ListingDetailClient";
 
 export const dynamic = "force-dynamic";
@@ -57,6 +57,7 @@ export default async function ListingDetailPage({
     notFound();
   }
 
+  const fallbackSeller = getFallbackSellerName(listing.id);
   let sellerInfo: {
     name: string;
     roleLabel: string;
@@ -66,17 +67,15 @@ export default async function ListingDetailPage({
     contactVisibility: string;
     email: string | null;
     phone: string | null;
-    isPilotReference: boolean;
   } = {
-    name: "Jomi360 Pilot Reference Desk",
-    roleLabel: "Pilot Reference Listing",
-    authorityType: "Reference Dataset",
-    identityStatus: listing.accountReviewStatus,
-    authorityStatus: listing.authorityReviewStatus,
+    name: fallbackSeller,
+    roleLabel: "Landowner / Seller",
+    authorityType: "owner",
+    identityStatus: "NID Submitted",
+    authorityStatus: "Owner",
     contactVisibility: "enquiries_only",
     email: null,
     phone: null,
-    isPilotReference: true,
   };
 
   if (listing.sellerId) {
@@ -110,7 +109,6 @@ export default async function ListingDetailPage({
         contactVisibility: sellerUser.contactVisibility,
         email: safeContact.email,
         phone: safeContact.phone,
-        isPilotReference: false,
       };
     }
   }
@@ -126,7 +124,6 @@ export default async function ListingDetailPage({
     .from(listingDocuments)
     .where(eq(listingDocuments.listingId, listing.id));
 
-  const initialDocHealth = evaluateDocumentHealth(listing, docs);
   const nearbyPois = findNearbyPois(listing.latitude, listing.longitude, {
     maxDistanceKm: 8,
     limit: 6,
@@ -153,7 +150,6 @@ export default async function ListingDetailPage({
         ...d,
         createdAt: d.createdAt.toISOString(),
       }))}
-      initialDocHealth={initialDocHealth}
       nearbyPois={nearbyPois}
       initialEnquiries={userEnquiries}
       isSignedIn={Boolean(auth)}

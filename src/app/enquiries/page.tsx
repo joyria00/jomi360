@@ -3,6 +3,7 @@ import { desc, eq, inArray } from "drizzle-orm";
 import { ensureSchema, getDb, isDatabaseConfigured } from "@/db";
 import { enquiries, landListings, users } from "@/db/schema";
 import { filterPublicContact, getCurrentAuth } from "@/lib/auth";
+import { getFallbackSellerName } from "@/lib/seller-display";
 import { EnquiriesInboxClient } from "@/components/EnquiriesInboxClient";
 
 export const dynamic = "force-dynamic";
@@ -30,21 +31,27 @@ export default async function EnquiriesPage() {
     id: string;
     listingId: string;
     listingTitle: string;
+    listingArea: string;
     message: string;
     replyMessage: string | null;
     status: string;
     contactReleased: boolean;
     createdAt: string;
+    repliedAt: string | null;
     counterparty: { name: string; email: string | null; phone: string | null } | null;
   }> = [];
 
   if (role === "seller") {
     const myListings = await db
-      .select({ id: landListings.id, title: landListings.title })
+      .select({
+        id: landListings.id,
+        title: landListings.title,
+        areaName: landListings.areaName,
+      })
       .from(landListings)
       .where(eq(landListings.sellerId, userId));
     if (myListings.length > 0) {
-      const listingMap = new Map(myListings.map((l) => [l.id, l.title]));
+      const listingMap = new Map(myListings.map((l) => [l.id, l]));
       const rows = await db
         .select()
         .from(enquiries)
@@ -64,15 +71,18 @@ export default async function EnquiriesPage() {
 
       formatted = rows.map((r) => {
         const buyer = buyerMap.get(r.buyerId);
+        const l = listingMap.get(r.listingId);
         return {
           id: r.id,
           listingId: r.listingId,
-          listingTitle: listingMap.get(r.listingId) ?? "Listing",
+          listingTitle: l?.title ?? "Listing",
+          listingArea: l?.areaName ?? "",
           message: r.message,
           replyMessage: r.replyMessage,
           status: r.status,
           contactReleased: r.contactReleased,
           createdAt: r.createdAt.toISOString(),
+          repliedAt: r.repliedAt ? r.repliedAt.toISOString() : null,
           counterparty: buyer
             ? filterPublicContact(
                 { id: userId, role },
@@ -111,18 +121,24 @@ export default async function EnquiriesPage() {
         id: r.id,
         listingId: r.listingId,
         listingTitle: listing?.title ?? "Listing",
+        listingArea: listing?.areaName ?? "",
         message: r.message,
         replyMessage: r.replyMessage,
         status: r.status,
         contactReleased: r.contactReleased,
         createdAt: r.createdAt.toISOString(),
+        repliedAt: r.repliedAt ? r.repliedAt.toISOString() : null,
         counterparty: seller
           ? filterPublicContact(
               { id: userId, role },
               seller,
               { hasAnyEnquiry: true, hasApprovedEnquiry: r.contactReleased }
             )
-          : null,
+          : {
+              name: getFallbackSellerName(r.listingId),
+              email: null,
+              phone: null,
+            },
       };
     });
   }
