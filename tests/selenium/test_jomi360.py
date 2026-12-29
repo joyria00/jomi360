@@ -10,6 +10,12 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import Select, WebDriverWait
 
 BASE_URL = os.environ.get("BASE_URL", "https://jomi360.vercel.app").rstrip("/")
+STEP_DELAY = float(os.environ.get("SELENIUM_STEP_DELAY", "1.5"))
+
+
+def pause(multiplier: float = 1.0) -> None:
+    if STEP_DELAY > 0:
+        time.sleep(STEP_DELAY * multiplier)
 
 
 def create_temp_nid_png() -> str:
@@ -52,6 +58,7 @@ class Jomi360SeleniumTests(unittest.TestCase):
         )
         footers = self.driver.find_elements(By.TAG_NAME, "footer")
         self.assertEqual(len(footers), 1, "Footer should appear on landing page")
+        pause()
 
     def test_02_global_english_bangla_toggle(self) -> None:
         self.driver.get(f"{BASE_URL}/")
@@ -65,6 +72,7 @@ class Jomi360SeleniumTests(unittest.TestCase):
             lambda d: "মার্কেটপ্লেস" in d.find_element(By.TAG_NAME, "body").text
             and "হোম" in d.find_element(By.TAG_NAME, "body").text
         )
+        pause()
 
         # Toggle back to English
         toggle_btn.click()
@@ -72,6 +80,7 @@ class Jomi360SeleniumTests(unittest.TestCase):
             lambda d: "Marketplace" in d.find_element(By.TAG_NAME, "body").text
             and "Explore Plots" in d.find_element(By.TAG_NAME, "body").text
         )
+        pause()
 
     def test_03_marketplace_no_footer_and_filters(self) -> None:
         self.driver.get(f"{BASE_URL}/marketplace")
@@ -98,6 +107,7 @@ class Jomi360SeleniumTests(unittest.TestCase):
         WebDriverWait(self.driver, 8).until(
             lambda d: "Uttara Sector 15" in d.find_element(By.TAG_NAME, "body").text
         )
+        pause()
 
     def test_04_listing_detail_checklist(self) -> None:
         detail_link = self.driver.find_element(By.CSS_SELECTOR, 'a[href^="/listings/"]')
@@ -109,6 +119,7 @@ class Jomi360SeleniumTests(unittest.TestCase):
                 for k in ("Asking Price", "Due-Diligence", "Checklist")
             )
         )
+        pause()
 
     def test_05_advisor_page_loads(self) -> None:
         self.driver.get(f"{BASE_URL}/advisor")
@@ -117,6 +128,7 @@ class Jomi360SeleniumTests(unittest.TestCase):
         )
         body_text = self.driver.find_element(By.TAG_NAME, "body").text
         self.assertRegex(body_text, r"Advisor|Dhaka|Area")
+        pause()
 
     def test_06_register_with_nid_session_and_cleanup(self) -> None:
         unique_email = f"selenium.{int(time.time() * 1000)}@jomi360.test"
@@ -130,9 +142,11 @@ class Jomi360SeleniumTests(unittest.TestCase):
         self.driver.find_element(By.ID, "reg-password").send_keys("TestPass123!")
         self.driver.find_element(By.ID, "reg-nid-number").send_keys("1995269123456")
         self.driver.find_element(By.ID, "reg-nid-file").send_keys(self.temp_nid_path)
+        pause(0.8)
 
         self.driver.find_element(By.CSS_SELECTOR, 'form button[type="submit"]').click()
         WebDriverWait(self.driver, 20).until(EC.url_contains("/marketplace"))
+        pause()
 
         # Verify /requirements stays authenticated
         self.driver.get(f"{BASE_URL}/requirements")
@@ -140,6 +154,7 @@ class Jomi360SeleniumTests(unittest.TestCase):
             EC.presence_of_element_located((By.TAG_NAME, "h1"))
         )
         self.assertIn("/requirements", self.driver.current_url)
+        pause()
 
         # Verify /profile and delete test user
         self.driver.get(f"{BASE_URL}/profile")
@@ -147,6 +162,7 @@ class Jomi360SeleniumTests(unittest.TestCase):
             EC.presence_of_element_located((By.TAG_NAME, "h1"))
         )
         self.assertIn("Selenium Test Buyer", self.driver.find_element(By.TAG_NAME, "body").text)
+        pause()
         self.driver.execute_script(
             'return fetch("/api/me", { method: "DELETE" }).then(r => r.status);'
         )
