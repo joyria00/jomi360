@@ -30,7 +30,8 @@ class Jomi360SeleniumTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         options = Options()
-        options.add_argument("--headless=new")
+        if os.environ.get("HEADLESS") == "1":
+            options.add_argument("--headless=new")
         options.add_argument("--no-sandbox")
         options.add_argument("--disable-dev-shm-usage")
         options.add_argument("--window-size=1440,900")
